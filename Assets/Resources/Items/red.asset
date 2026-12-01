@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d42af1a6d0254a94c99ab5c6daf1c279, type: 3}
+  m_Name: red
+  m_EditorClassIdentifier: 
+  id: red
+  title: Healing potion
+  icon: potion
+  description: A bitter tonic sealed with red wax.
+  kind: 2
+  rarity: 0
+  affinity: 0
+  power: 45
+  buyPrice: 12
+  sellPrice: 5

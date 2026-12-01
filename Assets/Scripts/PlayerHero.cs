@@ -1,0 +1,125 @@
+using UnityEngine;
+
+namespace BorrowedKey
+{
+    [RequireComponent(typeof(Rigidbody2D), typeof(CircleCollider2D), typeof(ActorView))]
+    public sealed class PlayerHero : MonoBehaviour
+    {
+        public ClassData Stats { get; private set; }
+        public Inventory Bag { get; private set; }
+        public int Health { get; private set; }
+        public float Mana { get; private set; }
+        public float[] ReadyIn { get; } = new float[3];
+        public Vector2 Feet => transform.position;
+        public Vector2 Centre => Feet + Vector2.up*.44f;
+        public int Attack => Bag.Weapon ? Bag.Weapon.power : 0;
+        public Vector2 Facing => view.Facing;
+        public System.Func<Vector2> ReadMovement { private get; set; }
+        DungeonGame game; Rigidbody2D body; ActorView view;
+        float basic,immune,block,dash,barrierTime; int barrier; Vector2 move,dashDir;
+        readonly System.Collections.Generic.HashSet<Enemy> dashed = new System.Collections.Generic.HashSet<Enemy>();
+        public void StartHero(DungeonGame owner, ClassData data)
+        {
+            game=owner; Stats=data; Bag=new Inventory(data); Health=data.health; Mana=data.mana;
+            ReadMovement=()=>new Vector2(Input.GetAxisRaw("Horizontal"),Input.GetAxisRaw("Vertical"));
+            body=GetComponent<Rigidbody2D>(); view=GetComponent<ActorView>();
+            view.StartView(data.actor,PixelArt.Ice,1.03f);
+        }
+        public void Warp(Vector2 to){body.velocity=Vector2.zero;body.position=to;transform.position=to;move=Vector2.zero;dash=0;immune=.55f;}
+        public void Halt(){move=Vector2.zero;if(body)body.velocity=Vector2.zero;}
+        void Update()
+        {
+            if(!game || game.State!=GameState.Exploring) return;
+            float dt=Time.deltaTime;
+            basic-=dt;immune-=dt;block-=dt;barrierTime-=dt;if(barrierTime<=0)barrier=0;
+            for(int i=0;i<3;i++)ReadyIn[i]=Mathf.Max(0,ReadyIn[i]-dt);
+            Mana=Mathf.Min(Stats.mana,Mana+4.7f*dt);
+            move=Vector2.ClampMagnitude(ReadMovement(),1);
+            if(dash<=0)view.Motion(move);
+            Vector2 aim=(Vector2)game.View.ScreenToWorldPoint(Input.mousePosition)-Centre;
+            if(aim.sqrMagnitude<.01f)aim=view.Facing;
+            if(Input.GetMouseButton(0) && !DungeonHud.PointerOnMenuButton())AttackBasic(aim);
+            if(Input.GetKeyDown(KeyCode.Q))Ability(0,aim);
+            if(Input.GetKeyDown(KeyCode.E))Ability(1,aim);
+            if(Input.GetKeyDown(KeyCode.R))Ability(2,aim);
+            if(Input.GetKeyDown(KeyCode.H))Drink(false);
+            if(Input.GetKeyDown(KeyCode.M))Drink(true);
+        }
+        void FixedUpdate()
+        {
+            if(!game || game.State!=GameState.Exploring || !body) return;
+            if(dash>0){
+                dash-=Time.fixedDeltaTime;
+                Vector2 next=body.position+dashDir*11*Time.fixedDeltaTime;
+                if(!game.Room.LineOpen(body.position,next,.24f)){dash=0;body.velocity=Vector2.zero;return;}
+                body.velocity=dashDir*11;
+                foreach(var enemy in game.Room.Enemies.ToArray())
+                    if (Vector2.Distance(enemy.Centre, Centre) < 1.16f &&
+                        game.Room.LineOpen(body.position, enemy.transform.position) && dashed.Add(enemy))
+                        enemy.Take(Attack + 13);
+                return;
+            }
+            body.velocity=move*Stats.speed*(block>0?.72f:1);
+        }
+        void Swing(Vector2 dir,float reach,int damage)
+        {
+            Vector2 at=Centre; Vector2 facing=dir.normalized;
+            foreach(var e in game.Room.Enemies.ToArray()){
+                Vector2 offset=e.Centre-at;
+                if(offset.magnitude<reach+(e.IsBoss?.25f:0) && (offset.magnitude<.52f || Vector2.Dot(facing,offset.normalized)>.03f) && game.Room.LineOpen(at,e.Centre))
+                    e.Take(damage);
+            }
+            float angle=Mathf.Atan2(facing.y,facing.x)*Mathf.Rad2Deg;
+            VisualPulse.Show(game.Room.transform,at+facing*.57f,"slash",Color.white,new Vector2(reach,reach*.76f),.22f,270,false,3,angle-90);
+        }
+        public bool AttackBasic(Vector2 dir)
+        {
+            if(!game || game.State!=GameState.Exploring || basic>0 || dash>0 || !game.GateOpen)return false;
+            basic=game.IsMage?.34f:.35f;view.Look(dir);view.Play("attack",.29f);
+            if(game.IsMage)game.Shoot(Centre,dir,ShotKind.Bolt,Attack);
+            else Swing(dir,1.5f,Attack);
+            game.Sound(game.IsMage?"magic":"slash",.58f);return true;
+        }
+        public bool Ability(int slot,Vector2 aim)
+        {
+            if(slot<0 || slot>2 || game.State!=GameState.Exploring || ReadyIn[slot]>0 || !game.GateOpen)return false;
+            if(Mana<Stats.costs[slot]){game.Notify("You need more mana.");return false;}
+            Mana-=Stats.costs[slot]; ReadyIn[slot]=Stats.cooldowns[slot]; aim=aim.sqrMagnitude>.001f?aim.normalized:Facing; view.Look(aim);
+            if(game.IsMage){
+                if(slot==0){view.Play("attack",.33f);game.Shoot(Centre,aim,ShotKind.Fireball,Attack+12);game.Sound("magic");}
+                if(slot==1){game.Area(Centre,2.55f,Attack+5,3.2f);VisualPulse.Show(game.Room.transform,Centre,"ring",PixelArt.Ice,Vector2.one*5.1f,.46f,260,true);game.Sound("magic");}
+                if(slot==2){barrier=32;barrierTime=5f;ShieldVisual(4.9f,PixelArt.Ice);}
+            }else{
+                if(slot==0){view.Play("attack",.36f);Swing(aim,1.98f,Attack+11);game.Sound("slash");}
+                if(slot==1){block=2.4f;ShieldVisual(2.3f,PixelArt.Gold);}
+                if(slot==2){dash=.23f;dashDir=aim;dashed.Clear();immune=.33f;view.Play("attack",.30f);Swing(aim,1.12f,Attack+5);game.Sound("slash");}
+            }
+            return true;
+        }
+        void ShieldVisual(float duration,Color color)
+        {
+            color.a=.67f;VisualPulse.Show(transform,Centre,"ring",color,new Vector2(1.3f,1.45f),duration,267);game.Sound("guard");
+        }
+        public void Take(int raw)
+        {
+            if(immune>0 || game.State!=GameState.Exploring)return;
+            int hit=Mathf.Max(1,raw-Stats.defence-(Bag.Armour?Bag.Armour.power:0));
+            if(block>0)hit=Mathf.Max(1,Mathf.CeilToInt(hit*.23f));
+            int absorbed=Mathf.Min(hit,barrier);barrier-=absorbed;hit-=absorbed;
+            immune=.34f;if(hit==0){game.Sound("guard",.6f);return;}
+            Health=Mathf.Max(0,Health-hit);view.Hurt();game.Sound("hit",.75f);
+            if(Health==0){view.Play("death",1);game.Defeat();}
+        }
+        public bool Drink(bool mana)
+        {
+            string id=mana?"blue":"red";
+            if(mana && !game.IsMage){game.Notify("The Knight does not use mana.");return false;}
+            if(mana?Mana>=Stats.mana:Health>=Stats.health){game.Notify(mana?"Mana is full.":"Health is full.");return false;}
+            if(!Bag.Take(id)){game.Notify(mana?"No mana potions left.":"No healing potions left.");return false;}
+            int amount=Bag.Catalog[id].power;
+            if(mana)Mana=Mathf.Min(Stats.mana,Mana+amount);else Health=Mathf.Min(Stats.health,Health+amount);
+            VisualPulse.Show(transform,Centre,"heal",mana?PixelArt.Ice:Color.white,new Vector2(1,1.35f),.42f,265,false,5);
+            game.Notify(mana?"Mana restored.":"Health restored.");game.Sound("key",.5f);return true;
+        }
+    }
+}

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d42af1a6d0254a94c99ab5c6daf1c279, type: 3}
+  m_Name: iron
+  m_EditorClassIdentifier: 
+  id: iron
+  title: Notched sword
+  icon: blade
+  description: An old blade salvaged from the guard rack.
+  kind: 0
+  rarity: 0
+  affinity: 1
+  power: 12
+  buyPrice: 0
+  sellPrice: 2
