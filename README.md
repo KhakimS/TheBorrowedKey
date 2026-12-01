@@ -14,8 +14,10 @@ A 2D dungeon-escape game made in Unity by a small team.
 3. Open the folder in Unity Hub (Add -> select this folder) with 2022.3.62f1.
    The first open is slow because Unity rebuilds `Library/`.
 
-If Unity can't find UnityYAMLMerge automatically, the setup script will tell you; scenes
-will then merge as plain text, which still works but conflicts more often.
+If Unity is installed outside the default Hub location, pass the folder that contains the
+version folder, e.g. `setup.bat "D:\Unity Installs"` or `./setup.sh ~/path/to/Editor`
+(or set the `UNITY_INSTALLS` environment variable). If it can't find UnityYAMLMerge, scenes
+still merge as plain text, just with more conflicts.
 
 ## Folder layout
 - `Assets/Scenes` - scenes (one person edits a scene at a time!)
