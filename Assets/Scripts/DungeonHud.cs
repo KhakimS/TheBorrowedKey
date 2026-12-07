@@ -131,7 +131,7 @@ namespace BorrowedKey
             {
                 switch(game.State)
                 {
-                    case GameState.Title: Title();break;
+                    case GameState.Title: break;
                     case GameState.ChooseClass: Classes();break;
                     case GameState.Waking: Shade(game.WakeAlpha);break;
                     case GameState.Dialogue: Status();Dialogue();break;
