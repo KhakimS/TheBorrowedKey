@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using UnityEngine;
-
+using UnityEngine.EventSystems;
 namespace BorrowedKey
 {
     public sealed class DungeonHud : MonoBehaviour
@@ -51,11 +51,8 @@ namespace BorrowedKey
         static Vector2 ScreenOrigin(float scale)=>new Vector2(Mathf.Round((Screen.width-640*scale)/2),Mathf.Round((Screen.height-360*scale)/2));
         internal static bool PointerOnMenuButton()
         {
-            var mouse=Input.mousePosition;
-            float scale=ScreenScale;
-            if(scale<=0)return false;
-            var position=(new Vector2(mouse.x,Screen.height-mouse.y)-ScreenOrigin(scale))/scale;
-            return BagButton.Contains(position)||PauseButton.Contains(position);
+            return EventSystem.current != null
+                && EventSystem.current.IsPointerOverGameObject();
         }
         static void Fill(Rect r,Color c)
         {
@@ -134,11 +131,11 @@ namespace BorrowedKey
                     case GameState.Title: break;
                     case GameState.ChooseClass: break;
                     case GameState.Waking: Shade(game.WakeAlpha);break;
-                    case GameState.Dialogue: Status();Dialogue();break;
+                    case GameState.Dialogue:Dialogue();break;
                     case GameState.Inventory: Bag(false);break;
                     case GameState.Shop: Bag(true);break;
                     case GameState.Paused: case GameState.Defeated: case GameState.Complete: Modal();break;
-                    case GameState.Exploring: Status();Hotbar();break;
+                    case GameState.Exploring: break;
                 }
             }
             finally {GUI.matrix=old;}
