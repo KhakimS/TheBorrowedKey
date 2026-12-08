@@ -134,7 +134,10 @@ namespace BorrowedKey
                     case GameState.Dialogue:Dialogue();break;
                     case GameState.Inventory: Bag(false);break;
                     case GameState.Shop: Bag(true);break;
-                    case GameState.Paused: case GameState.Defeated: case GameState.Complete: Modal();break;
+                    case GameState.Paused:
+                    case GameState.Defeated:
+                    case GameState.Complete:
+                        break;
                     case GameState.Exploring: break;
                 }
             }
