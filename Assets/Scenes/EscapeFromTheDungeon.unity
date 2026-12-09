@@ -6225,7 +6225,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   game: {fileID: 673706034}
   dialogue: {fileID: 827296537}
-  speakerPortrait: {fileID: 0}
+  speakerPortrait: {fileID: 1487214241}
   speakerName: {fileID: 1218467038}
   dialogueContent: {fileID: 602939046}
   dialogueProgress: {fileID: 1749467184}
@@ -8619,7 +8619,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &827296538
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10920,7 +10920,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1074932285
 RectTransform:
   m_ObjectHideFlags: 0
@@ -14996,6 +14996,26 @@ BoxCollider2D:
   serializedVersion: 2
   m_Size: {x: 14.3, y: 0.34}
   m_EdgeRadius: 0
+--- !u!1 &1549862609 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3625435079332585269, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+  m_PrefabInstance: {fileID: 1822554217}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1549862613
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1549862609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cfabb0440166ab443bba8876756fdfa9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_EffectColor: {r: 0, g: 0, b: 0, a: 1}
+  m_EffectDistance: {x: 1, y: -1}
+  m_UseGraphicAlpha: 1
 --- !u!1 &1564420323
 GameObject:
   m_ObjectHideFlags: 0
@@ -17743,7 +17763,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1930222562379355266, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1081201781}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3625435079332585269, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1549862613}
   m_SourcePrefab: {fileID: 100100000, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
 --- !u!224 &1822554218 stripped
 RectTransform:
