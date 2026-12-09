@@ -131,7 +131,7 @@ namespace BorrowedKey
                     case GameState.Title: break;
                     case GameState.ChooseClass: break;
                     case GameState.Waking: Shade(game.WakeAlpha);break;
-                    case GameState.Dialogue:Dialogue();break;
+                    case GameState.Dialogue:break;
                     case GameState.Inventory: Bag(false);break;
                     case GameState.Shop: Bag(true);break;
                     case GameState.Paused:
