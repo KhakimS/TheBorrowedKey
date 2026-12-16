@@ -138,7 +138,7 @@ namespace BorrowedKey
                 return;
 
             roomProgressText.text =
-                (game.Room.index + 1) + " / 6  ·  " +
+                (game.Room.index + 1) + " / " + game.rooms.Length + "  ·  " +
                 game.Room.roomName;
 
             objectiveText.text = game.Objective;

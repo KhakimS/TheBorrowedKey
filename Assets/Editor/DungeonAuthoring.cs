@@ -42,9 +42,6 @@ namespace BorrowedKey.Editor
                 var active=SceneManager.GetActiveScene();
                 if(active.isDirty || active.path.Length!=0)return;
                 if(File.Exists(ScenePath))EditorSceneManager.OpenScene(ScenePath);
-                else if(!SessionState.GetBool("Dungeon.Authored",false)){
-                    SessionState.SetBool("Dungeon.Authored",true);Create();
-                }
             };
         }
         static void Dir(string path){Directory.CreateDirectory(path);}
@@ -244,8 +241,10 @@ namespace BorrowedKey.Editor
             }
             return room;
         }
-        [MenuItem("Dungeon/Build level scene")]
-        public static void Create()
+        // RETIRED (2026-12-16): the scene is now edited by hand (Canvas UI, hand-built room prefabs).
+        // Rebuilding would delete all of that, so the "Dungeon/Build level scene" menu was removed.
+        // Do not call Create(). This code is kept only until the generator is deleted for good.
+        static void Create()
         {
             Dir(PrefabDir);Dir(DataDir+"Items");Dir(DataDir+"Classes");Dir("Assets/Scenes");
             AssetDatabase.Refresh();
