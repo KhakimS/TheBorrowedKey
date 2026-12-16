@@ -208,7 +208,7 @@ namespace BorrowedKey
             }
             ui.Box(R(173,5,288,37),"tooltip");
             ui.Image(R(180,15,16,16),"icon_quest");
-            Text(R(199,9,255,11),(game.Room.index+1)+" / 6  ·  "+game.Room.roomName,1,Gold,Center);
+            Text(R(199,9,255,11),(game.Room.index+1)+" / "+game.rooms.Length+"  ·  "+game.Room.roomName,1,Gold,Center);
             Text(R(197,21,257,16),game.Objective,1.17f,Cream,Center);
             ui.Box(R(475,5,73,27),"tooltip");ItemIcon(R(482,11,16,16),"coin");
             Text(R(502,10,40,17),h.Bag.Gold.ToString(),1.45f,Gold);
@@ -247,8 +247,8 @@ namespace BorrowedKey
                 if(i>=4)Text(R(slot.x+3,slot.y+23,30,12),h.Bag.Count(i==4?"red":"blue").ToString(),1.1f,Gold,Right,false,true);
                 if(over)hovered=name;
             }
-            string hint=game.Nearest?"[F] "+game.Nearest.Prompt:game.Room.index==0?"WASD move  ·  F interact":
-                game.Room.index==1?"Mouse to aim  ·  LMB attack  ·  Q / E / R skills":"I inventory   ·   Esc pause";
+            string hint=game.Nearest?"[F] "+game.Nearest.Prompt:game.Room.index==RoomIndex.Cell?"WASD move  ·  F interact":
+                game.Room.index==RoomIndex.Corridor?"Mouse to aim  ·  LMB attack  ·  Q / E / R skills":"I inventory   ·   Esc pause";
             ui.Box(R(164,293,312,21),"tooltip");
             Text(R(169,295,302,16),hovered??hint,1.15f,game.Nearest?Gold:Cream,Center);
             if(Time.unscaledTime<game.NoticeUntil)

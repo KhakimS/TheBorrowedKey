@@ -61,7 +61,7 @@ namespace BorrowedKey
                     Used=true; game.GateOpen=true; if(barrier)barrier.enabled=false; if(visual)visual.enabled=false;
                     game.Hero.Bag.RecoverKit(game.Hero.Stats); game.Sound("door"); game.RefreshDoors(); game.Talk(Story.Gate(game.IsMage)); break;
                 case UseKind.Forward:
-                    if(!game.CanAdvance){game.Notify(game.Room.index==0?"Unlock the cell gate first.":game.Room.index==4?"Speak to the Merchant before you go.":"The guard ward holds while enemies remain.");return;}
+                    if(!game.CanAdvance){game.Notify(game.Room.index==RoomIndex.Cell?"Unlock the cell gate first.":game.Room.index==RoomIndex.Merchant?"Speak to the Merchant before you go.":"The guard ward holds while enemies remain.");return;}
                     game.EnterRoom(game.Room.index+1,true); break;
                 case UseKind.Return:
                     if(game.Room.Alive>0){game.Notify("The ward has sealed both doors.");return;}

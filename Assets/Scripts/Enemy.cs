@@ -7,10 +7,13 @@ namespace BorrowedKey
     {
         public EnemyKind Kind { get; private set; }
         public bool IsBoss => Kind==EnemyKind.Necromancer;
+        public bool IsOrc => Kind==EnemyKind.Orc;
         public int Health { get; private set; }
         public int MaxHealth { get; private set; }
         public bool SecondPhase { get; private set; }
-        public Vector2 Centre => (Vector2)transform.position + Vector2.up*(IsBoss?.75f:.44f);
+        public Vector2 Centre => (Vector2)transform.position + Vector2.up*(IsBoss?.75f:IsOrc?.56f:.44f);
+        // Orc: slow, tanky brute with a long, telegraphed axe swing that hits hard.
+        const float OrcScale=1.25f, OrcReach=1.1f, OrcHitRange=1.6f, OrcWindup=.58f, OrcRecovery=1.75f;
         DungeonGame game; DungeonRoom room; Rigidbody2D body; ActorView view;
         float attack,windup,slow,bossMove,ritual,summon,patrol; int side,counter;
         Vector2 home, intent, lockedAim;
@@ -19,8 +22,9 @@ namespace BorrowedKey
         {
             game=owner;room=stage;Kind=kind;home=transform.position;side=home.x<room.Origin.x?-1:1;
             body=GetComponent<Rigidbody2D>();view=GetComponent<ActorView>();
-            MaxHealth=IsBoss?215:kind==EnemyKind.Archer?24+stage.index*2:30+stage.index*3;Health=MaxHealth;
-            view.StartView(IsBoss?"necromancer":kind==EnemyKind.Archer?"archer":"skeleton",IsBoss?PixelArt.Hex:new Color(.96f,.47f,.39f),IsBoss?1.55f:1);
+            MaxHealth=IsBoss?215:kind==EnemyKind.Archer?24+stage.index*2:IsOrc?62+stage.index*4:30+stage.index*3;Health=MaxHealth;
+            string art=IsBoss?"necromancer":kind==EnemyKind.Archer?"archer":IsOrc?"orc":"skeleton";
+            view.StartView(art,IsBoss?PixelArt.Hex:new Color(.96f,.47f,.39f),IsBoss?1.55f:IsOrc?OrcScale:1);
             attack=1.0f+Mathf.Abs(home.x-room.Origin.x)*.13f;bossMove=6;ritual=4;summon=2.9f;patrol=Mathf.Abs(home.x);
         }
         public void Halt(){if(body)body.velocity=Vector2.zero;intent=Vector2.zero;}
@@ -41,6 +45,10 @@ namespace BorrowedKey
                 windup-=dt;view.Look(lockedAim);
                 if(windup<=0){
                     if(Kind==EnemyKind.Archer){game.Shoot(Centre,lockedAim,ShotKind.Arrow,10+room.index);game.Sound("slash",.28f);}
+                    else if(IsOrc){
+                        if(dist<OrcHitRange && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(19+room.index);
+                        game.Sound("hit",.5f);
+                    }
                     else if(dist<1.28f && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(12+room.index);
                 }return;
             }
@@ -50,6 +58,10 @@ namespace BorrowedKey
                 Vector2 strafe=Vector2.Perpendicular(dir)*side;
                 if(dist<2.7f)Walk(-dir+strafe*.38f,1.45f);
                 else if(dist>4.7f || !clear)Walk(dir+strafe*.15f,1.45f);
+                else{view.Motion(Vector2.zero);view.Look(dir);}
+            }else if(IsOrc){
+                if(dist>OrcReach || !clear)Walk(dir,1.2f+.06f*room.index);
+                else if(attack<=0)Prepare(dir,OrcWindup,OrcRecovery);
                 else{view.Motion(Vector2.zero);view.Look(dir);}
             }else if(dist>.88f || !clear)Walk(dir,1.65f+.08f*room.index);
             else if(attack<=0)Prepare(dir,.30f,1.12f);
@@ -63,7 +75,7 @@ namespace BorrowedKey
         void Prepare(Vector2 dir,float lead,float recovery)
         {
             lockedAim=dir;windup=lead;attack=recovery;view.Look(dir);view.Play("attack",lead+.12f);
-            VisualPulse.Show(room.transform,Centre+dir*.24f,"aura",new Color(1,.53f,.26f,.76f),Vector2.one*.75f,lead,246);
+            VisualPulse.Show(room.transform,Centre+dir*(IsOrc?.4f:.24f),"aura",new Color(1,.53f,.26f,.76f),Vector2.one*(IsOrc?1.2f:.75f),lead,246);
         }
         void BossBrain(float dt,Vector2 dir)
         {

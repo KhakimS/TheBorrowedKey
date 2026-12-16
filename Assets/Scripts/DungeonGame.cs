@@ -24,7 +24,7 @@ namespace BorrowedKey
         public bool IsMage => Hero && Hero.Stats.role==HeroClass.Mage;
         public bool HasKey, GateOpen, BossDead, VaultClaimed;
         public bool MetMerchant { get; private set; }
-        public bool CanAdvance => Room && (Room.index==0 ? GateOpen : Room.index==4 ? MetMerchant : Room.Alive==0);
+        public bool CanAdvance => Room && (Room.index==RoomIndex.Cell ? GateOpen : Room.index==RoomIndex.Merchant ? MetMerchant : Room.Alive==0);
         public Line CurrentLine => lines[line];
         public int LineNumber => line+1;
         public int LineCount => lines.Length;
@@ -125,7 +125,7 @@ namespace BorrowedKey
                 foreach(var ritual in Room.GetComponentsInChildren<DarkRitual>()){ritual.gameObject.SetActive(false);Destroy(ritual.gameObject);}
                 RefreshDoors();Sound("victory");Talk(Story.Death);return;
             }
-            int gold=e.Kind==EnemyKind.Archer?7:5;Hero.Bag.AddGold(gold);
+            int gold=e.Kind==EnemyKind.Archer?7:e.Kind==EnemyKind.Orc?12:5;Hero.Bag.AddGold(gold);
             if(FoesFallen%3==0)Hero.Bag.Add("scrap");
             Notify("+"+gold+" gold"+(FoesFallen%3==0?"  •  Iron clasp":""));
             if(Room.Alive==0){RefreshDoors();Sound("key",.62f);Notify("The ward breaks. The north door is open.");}
@@ -149,11 +149,12 @@ namespace BorrowedKey
             get{
                 if(!Room)return "";
                 switch(Room.index){
-                    case 0:return !HasKey?"Find the brass key":!GateOpen?"Unlock the cell gate":"Escape from the Dungeon · Head north";
-                    case 1:return Room.Alive>0?"Defeat the guards":"Explore beyond the guard post";
-                    case 2:return Room.Alive>0?"Clear the storehouse":"Search the chests, then head north";
-                    case 3:return Room.Alive>0?"Break the crypt ward":"Find the Merchant's chamber";
-                    case 4:return MetMerchant?"Prepare, then enter the sanctum":"Speak to the Merchant";
+                    case RoomIndex.Cell:return !HasKey?"Find the brass key":!GateOpen?"Unlock the cell gate":"Escape from the Dungeon · Head north";
+                    case RoomIndex.Corridor:return Room.Alive>0?"Defeat the guards":"Explore beyond the guard post";
+                    case RoomIndex.Storehouse:return Room.Alive>0?"Clear the storehouse":"Search the chests, then head north";
+                    case RoomIndex.Crypt:return Room.Alive>0?"Break the crypt ward":"Search the crypt, then head north";
+                    case RoomIndex.OrcWarren:return Room.Alive>0?"Drive out the orcs":"Find the Merchant's chamber";
+                    case RoomIndex.Merchant:return MetMerchant?"Prepare, then enter the sanctum":"Speak to the Merchant";
                     default:return !BossDead?"Defeat the Necromancer":!VaultClaimed?"Claim the ritual coffer":"Escape through the north stair";
                 }
             }

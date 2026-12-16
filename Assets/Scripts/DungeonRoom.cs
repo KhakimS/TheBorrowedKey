@@ -3,8 +3,14 @@ using UnityEngine;
 
 namespace BorrowedKey
 {
-    public enum EnemyKind { Skeleton, Archer, Necromancer }
+    // New kinds go at the end: SpawnPoints in the scene store the number, not the name.
+    public enum EnemyKind { Skeleton, Archer, Necromancer, Orc }
     public enum UseKind { Key, CellGate, Forward, Return, Chest, HiddenChest, Merchant, Vault, Escape }
+    // Position of each room in DungeonGame.rooms. Use these instead of raw numbers.
+    public static class RoomIndex
+    {
+        public const int Cell=0, Corridor=1, Storehouse=2, Crypt=3, OrcWarren=4, Merchant=5, Sanctum=6, Count=7;
+    }
     public sealed class DungeonRoom : MonoBehaviour
     {
         public int index;
@@ -30,9 +36,18 @@ namespace BorrowedKey
             e.StartEnemy(game,this,kind); Enemies.Add(e); return e;
         }
         public int Alive => Enemies.Count;
+        // Scene view: yellow box = walkable floor (halfSize), green marks = where the hero arrives.
+        void OnDrawGizmos()
+        {
+            Gizmos.color = new Color(1f, .85f, .2f, .9f);
+            Gizmos.DrawWireCube(transform.position, new Vector3(halfSize.x * 2, halfSize.y * 2, 0));
+            Gizmos.color = new Color(.3f, 1f, .5f, .9f);
+            Gizmos.DrawWireSphere(transform.position + new Vector3(0, -halfSize.y + .78f, 0), .2f);
+            Gizmos.DrawWireSphere(transform.position + new Vector3(0, halfSize.y - .74f, 0), .2f);
+        }
         public Vector2 Entry(bool fromSouth)
         {
-            if(index==0 && fromSouth) return Origin+new Vector2(-1.5f,-1.55f);
+            if(index==RoomIndex.Cell && fromSouth) return Origin+new Vector2(-1.5f,-1.55f);
             return Origin+new Vector2(0,fromSouth ? -halfSize.y+.78f : halfSize.y-.74f);
         }
         public bool LineOpen(Vector2 a,Vector2 b,float radius=.04f)

@@ -21,11 +21,13 @@ namespace BorrowedKey
         public static Line[] Entry(int room, bool mage)
         {
             switch(room) {
-                case 1:return new[]{Self("The archer is watching the far door. If I move first, I can get inside its line of fire.")};
-                case 2:return new[]{Self("My pack had a brass clasp like that. They piled everything they took from us in here.")};
-                case 3:return new[]{Self(mage?"The dust shifts against the draught. There's a hollow behind the western tomb.":"Fresh scratches by the western tomb. Something heavy has been dragged across the floor.")};
-                case 4:return new[]{Seller("Hands where I can see them. Ah. Still flesh, then. Come to the counter before you open that door.")};
-                case 5:return new[]{Boss("I set six wards and posted two guards. Yet here you are, smelling of rust and carrying a key I buried."),
+                case RoomIndex.Corridor:return new[]{Self("The archer is watching the far door. If I move first, I can get inside its line of fire.")};
+                case RoomIndex.Storehouse:return new[]{Self("My pack had a brass clasp like that. They piled everything they took from us in here.")};
+                case RoomIndex.Crypt:return new[]{Self(mage?"The dust shifts against the draught. There's a hollow behind the western tomb.":"Fresh scratches by the western tomb. Something heavy has been dragged across the floor.")};
+                case RoomIndex.OrcWarren:return new[]{Self("Straw, gnawed bones, a cookfire still warm. Orcs. So that's what dragged the tomb slab."),
+                    Self(mage?"They swing wide and slow. Keep my distance and let the frost do the work.":"They swing wide and slow. Wait for the axe to drop, then step in.")};
+                case RoomIndex.Merchant:return new[]{Seller("Hands where I can see them. Ah. Still flesh, then. Come to the counter before you open that door.")};
+                case RoomIndex.Sanctum:return new[]{Boss("I set six wards and posted two guards. Yet here you are, smelling of rust and carrying a key I buried."),
                     Self("Who else has one?"),Boss("Ask me again when you're on the other side of the stone.")};
                 default:return Array.Empty<Line>();
             }
