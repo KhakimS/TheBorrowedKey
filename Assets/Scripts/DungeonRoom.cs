@@ -6,16 +6,57 @@ namespace BorrowedKey
     // New kinds go at the end: SpawnPoints in the scene store the number, not the name.
     public enum EnemyKind { Skeleton, Archer, Necromancer, Orc }
     public enum UseKind { Key, CellGate, Forward, Return, Chest, HiddenChest, Merchant, Vault, Escape }
-    // Position of each room in DungeonGame.rooms. Use these instead of raw numbers.
-    public static class RoomIndex
+    // What has to happen before the north door of a room opens.
+    public enum DoorRule
     {
-        public const int Cell=0, Corridor=1, Storehouse=2, Crypt=3, OrcWarren=4, Merchant=5, Sanctum=6, Count=7;
+        [Tooltip("Door opens once every enemy in the room is dead.")] ClearEnemies,
+        [Tooltip("Prison cell: find the key, then unlock the cell gate.")] CellGate,
+        [Tooltip("Shop: door opens after talking to the Merchant. No fighting.")] Merchant,
+        [Tooltip("Final room: beat the boss, claim the coffer, escape.")] Boss
     }
+
+    // One line of dialogue. Speaker must be one of: You, Merchant, Necromancer (picks the portrait).
+    [System.Serializable]
+    public sealed class StoryLine
+    {
+        public string speaker = "You";
+        [TextArea(2, 4)] public string text;
+        [Tooltip("Optional: what the Mage says instead. Leave empty to use the same text for both classes.")]
+        [TextArea(2, 4)] public string mageText;
+        public Line ToLine(bool mage) => new Line(speaker, mage && !string.IsNullOrEmpty(mageText) ? mageText : text);
+    }
+
+    // A room of the dungeon. Everything about it is set in the Inspector; its number is its position
+    // in the Rooms list on "Escape from the Dungeon" (set automatically when the game starts).
     public sealed class DungeonRoom : MonoBehaviour
     {
-        public int index;
+        public int index { get; set; }
         public string roomName;
+        [Tooltip("Half the width/height of the walkable floor (the yellow box in the Scene view).")]
         public Vector2 halfSize;
+
+        [Header("Door")]
+        public DoorRule doorRule = DoorRule.ClearEnemies;
+        [Tooltip("Shown when the player tries the north door too early.")]
+        public string lockedMessage = "The guard ward holds while enemies remain.";
+
+        [Header("Objective (top of the screen)")]
+        [Tooltip("Before the door opens. Cell: before the key. Boss: while the boss lives.")]
+        public string objective = "Defeat the enemies";
+        [Tooltip("Only for Cell gate and Boss rooms. Cell: key found, gate still locked. Boss: boss dead, coffer not claimed.")]
+        public string objectiveMiddle;
+        [Tooltip("When the door is open (Boss: coffer claimed).")]
+        public string objectiveDone = "Head north";
+
+        [Header("Hints and story")]
+        [Tooltip("Controls hint at the bottom of the screen. Empty = the default inventory/pause hint.")]
+        public string controlsHint;
+        [Tooltip("Dialogue played the first time the player walks in.")]
+        public StoryLine[] entryStory = new StoryLine[0];
+
+        [Header("Where the hero appears")]
+        [Tooltip("Arrival point when coming from the south, relative to the room centre. (0,0) = just inside the bottom door.")]
+        public Vector2 southArrival;
         public List<Enemy> Enemies { get; } = new List<Enemy>();
         public WorldInteract[] Places { get; private set; }
         public bool Visited { get; private set; }
@@ -36,18 +77,19 @@ namespace BorrowedKey
             e.StartEnemy(game,this,kind); Enemies.Add(e); return e;
         }
         public int Alive => Enemies.Count;
+        public string ControlsHint => string.IsNullOrEmpty(controlsHint) ? "I inventory   ·   Esc pause" : controlsHint;
         // Scene view: yellow box = walkable floor (halfSize), green marks = where the hero arrives.
         void OnDrawGizmos()
         {
             Gizmos.color = new Color(1f, .85f, .2f, .9f);
             Gizmos.DrawWireCube(transform.position, new Vector3(halfSize.x * 2, halfSize.y * 2, 0));
             Gizmos.color = new Color(.3f, 1f, .5f, .9f);
-            Gizmos.DrawWireSphere(transform.position + new Vector3(0, -halfSize.y + .78f, 0), .2f);
+            Gizmos.DrawWireSphere(transform.position + (southArrival != Vector2.zero ? (Vector3)southArrival : new Vector3(0, -halfSize.y + .78f, 0)), .2f);
             Gizmos.DrawWireSphere(transform.position + new Vector3(0, halfSize.y - .74f, 0), .2f);
         }
         public Vector2 Entry(bool fromSouth)
         {
-            if(index==RoomIndex.Cell && fromSouth) return Origin+new Vector2(-1.5f,-1.55f);
+            if(fromSouth && southArrival!=Vector2.zero) return Origin+southArrival;
             return Origin+new Vector2(0,fromSouth ? -halfSize.y+.78f : halfSize.y-.74f);
         }
         public bool LineOpen(Vector2 a,Vector2 b,float radius=.04f)

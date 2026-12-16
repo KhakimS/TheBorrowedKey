@@ -24,7 +24,7 @@ namespace BorrowedKey
         public bool IsMage => Hero && Hero.Stats.role==HeroClass.Mage;
         public bool HasKey, GateOpen, BossDead, VaultClaimed;
         public bool MetMerchant { get; private set; }
-        public bool CanAdvance => Room && (Room.index==RoomIndex.Cell ? GateOpen : Room.index==RoomIndex.Merchant ? MetMerchant : Room.Alive==0);
+        public bool CanAdvance => Room && (Room.doorRule==DoorRule.CellGate ? GateOpen : Room.doorRule==DoorRule.Merchant ? MetMerchant : Room.Alive==0);
         public Line CurrentLine => lines[line];
         public int LineNumber => line+1;
         public int LineCount => lines.Length;
@@ -47,7 +47,7 @@ namespace BorrowedKey
             source=gameObject.AddComponent<AudioSource>();source.playOnAwake=false;source.spatialBlend=0;
             foreach(var clip in Resources.LoadAll<AudioClip>("Sound"))sounds[clip.name]=clip;
             Physics2D.IgnoreLayerCollision(9,10,true);
-            foreach(var r in rooms)r.gameObject.SetActive(false);
+            for(int i=0;i<rooms.Length;i++){rooms[i].index=i;rooms[i].gameObject.SetActive(false);}   // room number = position in Rooms
             To(GameState.Title);
             if(restartAs.HasValue){var chosen=restartAs.Value;restartAs=null;StartRun(chosen);}
         }
@@ -80,7 +80,7 @@ namespace BorrowedKey
             View.transform.position=new Vector3(Room.Origin.x,Room.Origin.y,-10);
             Physics2D.SyncTransforms();Nearest=null;To(GameState.Exploring);RefreshDoors();
             if(index>0)Sound("door");
-            if(!wasVisited && index>0)Talk(Story.Entry(index,IsMage));
+            if(!wasVisited && index>0)Talk(Array.ConvertAll(Room.entryStory??new StoryLine[0],s=>s.ToLine(IsMage)));
         }
         public void RefreshDoors(){if(Room && Room.Places!=null)foreach(var p in Room.Places)p.Refresh();}
         public void Talk(Line[] text,Action finish=null)
@@ -148,14 +148,12 @@ namespace BorrowedKey
         {
             get{
                 if(!Room)return "";
-                switch(Room.index){
-                    case RoomIndex.Cell:return !HasKey?"Find the brass key":!GateOpen?"Unlock the cell gate":"Escape from the Dungeon · Head north";
-                    case RoomIndex.Corridor:return Room.Alive>0?"Defeat the guards":"Explore beyond the guard post";
-                    case RoomIndex.Storehouse:return Room.Alive>0?"Clear the storehouse":"Search the chests, then head north";
-                    case RoomIndex.Crypt:return Room.Alive>0?"Break the crypt ward":"Search the crypt, then head north";
-                    case RoomIndex.OrcWarren:return Room.Alive>0?"Drive out the orcs":"Find the Merchant's chamber";
-                    case RoomIndex.Merchant:return MetMerchant?"Prepare, then enter the sanctum":"Speak to the Merchant";
-                    default:return !BossDead?"Defeat the Necromancer":!VaultClaimed?"Claim the ritual coffer":"Escape through the north stair";
+                // Texts come from the room's Inspector fields; the door rule decides which one is shown.
+                switch(Room.doorRule){
+                    case DoorRule.CellGate:return !HasKey?Room.objective:!GateOpen?Room.objectiveMiddle:Room.objectiveDone;
+                    case DoorRule.Merchant:return MetMerchant?Room.objectiveDone:Room.objective;
+                    case DoorRule.Boss:return !BossDead?Room.objective:!VaultClaimed?Room.objectiveMiddle:Room.objectiveDone;
+                    default:return Room.Alive>0?Room.objective:Room.objectiveDone;
                 }
             }
         }

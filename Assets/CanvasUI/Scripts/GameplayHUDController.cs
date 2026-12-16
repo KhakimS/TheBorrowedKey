@@ -251,20 +251,11 @@ namespace BorrowedKey
                 promptText.text =
                     "[F] " + game.Nearest.Prompt;
             }
-            else if (game.Room.index == 0)
-            {
-                promptText.text =
-                    "WASD move  ·  F interact";
-            }
-            else if (game.Room.index == 1)
-            {
-                promptText.text =
-                    "Mouse to aim  ·  LMB attack  ·  Q / E / R skills";
-            }
             else
             {
+                // Each room's "Controls Hint" field (Inspector); empty = inventory/pause hint.
                 promptText.text =
-                    "I inventory   ·   Esc pause";
+                    game.Room.ControlsHint;
             }
 
             promptText.color = game.Nearest

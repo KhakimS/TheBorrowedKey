@@ -247,8 +247,7 @@ namespace BorrowedKey
                 if(i>=4)Text(R(slot.x+3,slot.y+23,30,12),h.Bag.Count(i==4?"red":"blue").ToString(),1.1f,Gold,Right,false,true);
                 if(over)hovered=name;
             }
-            string hint=game.Nearest?"[F] "+game.Nearest.Prompt:game.Room.index==RoomIndex.Cell?"WASD move  ·  F interact":
-                game.Room.index==RoomIndex.Corridor?"Mouse to aim  ·  LMB attack  ·  Q / E / R skills":"I inventory   ·   Esc pause";
+            string hint=game.Nearest?"[F] "+game.Nearest.Prompt:game.Room.ControlsHint;
             ui.Box(R(164,293,312,21),"tooltip");
             Text(R(169,295,302,16),hovered??hint,1.15f,game.Nearest?Gold:Cream,Center);
             if(Time.unscaledTime<game.NoticeUntil)

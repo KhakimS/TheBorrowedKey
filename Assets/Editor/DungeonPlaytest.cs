@@ -35,7 +35,7 @@ namespace BorrowedKey.Editor
         public static void Begin()
         {
             if(EditorApplication.isPlayingOrWillChangePlaymode)return;
-            EditorSceneManager.OpenScene(DungeonAuthoring.ScenePath);
+            EditorSceneManager.OpenScene(DungeonEditorTools.ScenePath);
             Directory.CreateDirectory(Dir);File.WriteAllText(Log,"Unity Play Mode / dungeon acceptance run\n");
             SessionState.SetBool(Flag,true);SessionState.SetInt("Dungeon.Run",0);
             EditorApplication.isPlaying=true;
@@ -68,7 +68,7 @@ namespace BorrowedKey.Editor
                         game.StartRun(run==1?HeroClass.Mage:HeroClass.Knight);break;
                     case GameState.Waking:break;
                     case GameState.Dialogue:
-                        if(lastTag!="intro" && game.Room.index==0 && !game.HasKey){lastTag="intro";Snap("03-cell");captureAt=Time.realtimeSinceStartup+.16f;return;}
+                        if(lastTag!="intro" && game.Room.doorRule==DoorRule.CellGate && !game.HasKey){lastTag="intro";Snap("03-cell");captureAt=Time.realtimeSinceStartup+.16f;return;}
                         game.Advance();break;
                     case GameState.Shop:
                         if(!traded){Trade();Snap("05-merchant");traded=true;captureAt=Time.realtimeSinceStartup+.25f;return;}
@@ -78,9 +78,10 @@ namespace BorrowedKey.Editor
                     case GameState.Complete:
                         if(lastTag!="finished"){
                             Check(game.BossDead && game.VaultClaimed,"Boss rewards");
-                            Check(phase && skills.All(x=>x) && traded && backtracked && checkedChest && game.ChestsOpened==4,"Level coverage");
+                            int chests=game.rooms.Sum(r=>r.GetComponentsInChildren<WorldInteract>(true).Count(p=>p.kind==UseKind.Chest||p.kind==UseKind.HiddenChest||p.kind==UseKind.Vault));
+                            Check(phase && skills.All(x=>x) && traded && backtracked && checkedChest && game.ChestsOpened==chests,"Level coverage ("+game.ChestsOpened+"/"+chests+" chests)");
                             Check(game.Hero.Bag.Count(run==1?"lastlight":"oath")==1 && game.Hero.Bag.Count("heart")==1 && game.Hero.Bag.Count("key")==1,"Quest item and epic reward");
-                            Note("PASS "+game.Hero.Stats.role+" | seven rooms, orcs, three skills, merchant, four chests, phase II, reward, victory | health "+game.Hero.Health+" | summon seen "+sawSummon);
+                            Note("PASS "+game.Hero.Stats.role+" | "+game.rooms.Length+" rooms, three skills, merchant, "+game.ChestsOpened+" chests, phase II, reward, victory | health "+game.Hero.Health+" | summon seen "+sawSummon);
                             if(run==0)Snap("07-escape");
                             lastTag="finished";captureAt=Time.realtimeSinceStartup+.25f;return;
                         }
@@ -119,36 +120,38 @@ namespace BorrowedKey.Editor
             if(run==3){Check(hero.Health==hero.Stats.health && !game.HasKey && room.index==0,"Fresh retry");
                 Note("PASS same-class restart, fresh health and progression");Note("ALL CHECKS PASSED");Finish();return;}
             if(lastRoom!=room.index){
+                // Rooms are recognised by their door rule and contents, not by number, so adding rooms keeps this test working.
+                int previous=lastRoom;
                 lastRoom=room.index;nextRoute=0;walk=Vector2.zero;Note(hero.Stats.role+" entered "+(lastRoom+1)+" "+room.roomName);
-                if(lastRoom==RoomIndex.Cell)Check(!game.CanAdvance && !game.GateOpen,"Locked cell");
-                if(lastRoom==RoomIndex.Corridor){
-                    var gate=game.rooms[RoomIndex.Cell].Places.First(p=>p.kind==UseKind.CellGate);
+                int shop=Array.FindIndex(game.rooms,r=>r.doorRule==DoorRule.Merchant);
+                if(room.doorRule==DoorRule.CellGate)Check(!game.CanAdvance && !game.GateOpen,"Locked cell");
+                if(previous>=0 && previous<lastRoom && game.rooms[previous].doorRule==DoorRule.CellGate){
+                    var gate=game.rooms[previous].Places.First(p=>p.kind==UseKind.CellGate);
                     Check(!gate.barrier.enabled && !gate.visual.enabled,"The unlocked cell gate stays open");
-                    Check(room.Alive==2 && !game.CanAdvance,"Guard seal");
                 }
-                if(lastRoom==RoomIndex.OrcWarren && !traded)
-                    Check(room.Alive>0 && !game.CanAdvance,"Orc warren seal");   // hand-built room: any enemies, door sealed until cleared
-                if(lastRoom==RoomIndex.OrcWarren && traded){
-                    Check(room.Alive==0,"Return trip preserves the orc warren");
+                if(room.doorRule==DoorRule.ClearEnemies && previous<lastRoom && room.Alive>0)
+                    Check(!game.CanAdvance,"Door sealed while enemies remain in "+room.roomName);
+                if(traded && !backtracked && lastRoom==shop-1){
+                    Check(room.Alive==0,"Return trip preserves "+room.roomName);
                     backtracked=true;Note("PASS return door and persistent cleared room");
                 }
-                if(lastRoom==RoomIndex.Merchant)Check(game.CanAdvance==game.MetMerchant && room.Alive==0,"Safe shop and audience gate");
-                if(lastRoom==RoomIndex.Sanctum){Check(!game.BossDead && !room.Places.First(p=>p.kind==UseKind.Vault).Available,"Boss reward is gated");Snap("06-sanctum");}
+                if(room.doorRule==DoorRule.Merchant)Check(game.CanAdvance==game.MetMerchant && room.Alive==0,"Safe shop and audience gate");
+                if(room.doorRule==DoorRule.Boss){Check(!game.BossDead && !room.Places.First(p=>p.kind==UseKind.Vault).Available,"Boss reward is gated");Snap("06-sanctum");}
             }
             if(room.Alive>0){Fight();return;}
             if(hero.Health<hero.Stats.health*.75f && hero.Bag.Count("red")>1)hero.Drink(false);
-            if(!checkedChest && room.index==RoomIndex.Storehouse && game.Nearest && game.Nearest.kind==UseKind.Chest && game.Nearest.Used){
+            if(!checkedChest && game.Nearest && game.Nearest.kind==UseKind.Chest && game.Nearest.Used){
                 int gold=hero.Bag.Gold,opened=game.ChestsOpened;game.Nearest.Use();
                 Check(gold==hero.Bag.Gold && opened==game.ChestsOpened,"Chest cannot pay twice");checkedChest=true;
             }
             UseKind next;
-            if(room.index==RoomIndex.Cell && !game.HasKey)next=UseKind.Key;
-            else if(room.index==RoomIndex.Cell && !game.GateOpen)next=UseKind.CellGate;
-            else if(room.index==RoomIndex.Storehouse && room.Places.Any(p=>p.kind==UseKind.Chest && !p.Used))next=UseKind.Chest;
-            else if(room.index==RoomIndex.Crypt && room.Places.Any(p=>p.kind==UseKind.HiddenChest && !p.Used))next=UseKind.HiddenChest;
-            else if(room.index==RoomIndex.Merchant && !traded)next=UseKind.Merchant;
-            else if(room.index==RoomIndex.Merchant && !backtracked)next=UseKind.Return;
-            else if(room.index==RoomIndex.Sanctum)next=game.VaultClaimed?UseKind.Escape:UseKind.Vault;
+            if(room.doorRule==DoorRule.CellGate && !game.HasKey)next=UseKind.Key;
+            else if(room.doorRule==DoorRule.CellGate && !game.GateOpen)next=UseKind.CellGate;
+            else if(room.Places.Any(p=>p.kind==UseKind.Chest && !p.Used))next=UseKind.Chest;
+            else if(room.Places.Any(p=>p.kind==UseKind.HiddenChest && !p.Used))next=UseKind.HiddenChest;
+            else if(room.doorRule==DoorRule.Merchant && !traded)next=UseKind.Merchant;
+            else if(room.doorRule==DoorRule.Merchant && !backtracked)next=UseKind.Return;
+            else if(room.doorRule==DoorRule.Boss)next=game.VaultClaimed?UseKind.Escape:UseKind.Vault;
             else next=UseKind.Forward;
             var place=room.Places.First(p=>p.kind==next && !p.Used);
             if(game.Nearest==place && Time.unscaledTime>lastAction+.08f){walk=Vector2.zero;lastAction=Time.unscaledTime;place.Use();return;}

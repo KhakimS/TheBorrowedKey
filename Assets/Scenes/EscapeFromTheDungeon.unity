@@ -607,9 +607,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b65e26d4a4afedc4394930e9166de02f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  index: 2
   roomName: Abandoned Storehouse
   halfSize: {x: 7.25, y: 3.2}
+  doorRule: 0
+  lockedMessage: The guard ward holds while enemies remain.
+  objective: Clear the storehouse
+  objectiveMiddle: 
+  objectiveDone: Search the chests, then head north
+  controlsHint: 
+  entryStory:
+  - speaker: You
+    text: My pack had a brass clasp like that. They piled everything they took from
+      us in here.
+    mageText: 
+  southArrival: {x: 0, y: 0}
 --- !u!4 &59717776
 Transform:
   m_ObjectHideFlags: 0
@@ -896,9 +907,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b65e26d4a4afedc4394930e9166de02f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  index: 0
   roomName: Prison Cell
   halfSize: {x: 5.2, y: 2.58}
+  doorRule: 1
+  lockedMessage: Unlock the cell gate first.
+  objective: Find the brass key
+  objectiveMiddle: Unlock the cell gate
+  objectiveDone: "Escape from the Dungeon \xB7 Head north"
+  controlsHint: "WASD move  \xB7  F interact"
+  entryStory: []
+  southArrival: {x: -1.5, y: -1.55}
 --- !u!4 &68780042
 Transform:
   m_ObjectHideFlags: 0
@@ -3427,9 +3445,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b65e26d4a4afedc4394930e9166de02f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  index: 6
   roomName: Necromancer's Sanctum
   halfSize: {x: 8.35, y: 3.85}
+  doorRule: 3
+  lockedMessage: The guard ward holds while enemies remain.
+  objective: Defeat the Necromancer
+  objectiveMiddle: Claim the ritual coffer
+  objectiveDone: Escape through the north stair
+  controlsHint: 
+  entryStory:
+  - speaker: Necromancer
+    text: I set six wards and posted two guards. Yet here you are, smelling of rust
+      and carrying a key I buried.
+    mageText: 
+  - speaker: You
+    text: Who else has one?
+    mageText: 
+  - speaker: Necromancer
+    text: Ask me again when you're on the other side of the stone.
+    mageText: 
+  southArrival: {x: 0, y: 0}
 --- !u!4 &318047085
 Transform:
   m_ObjectHideFlags: 0
@@ -15121,9 +15156,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b65e26d4a4afedc4394930e9166de02f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  index: 3
   roomName: The Crypt
   halfSize: {x: 6.95, y: 3.32}
+  doorRule: 0
+  lockedMessage: The guard ward holds while enemies remain.
+  objective: Break the crypt ward
+  objectiveMiddle: 
+  objectiveDone: Search the crypt, then head north
+  controlsHint: 
+  entryStory:
+  - speaker: You
+    text: Fresh scratches by the western tomb. Something heavy has been dragged across
+      the floor.
+    mageText: The dust shifts against the draught. There's a hollow behind the western
+      tomb.
+  southArrival: {x: 0, y: 0}
 --- !u!4 &1564420325
 Transform:
   m_ObjectHideFlags: 0
@@ -16030,9 +16077,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b65e26d4a4afedc4394930e9166de02f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  index: 5
   roomName: Merchant's Chamber
   halfSize: {x: 6, y: 2.93}
+  doorRule: 2
+  lockedMessage: Speak to the Merchant before you go.
+  objective: Speak to the Merchant
+  objectiveMiddle: 
+  objectiveDone: Prepare, then enter the sanctum
+  controlsHint: 
+  entryStory:
+  - speaker: Merchant
+    text: Hands where I can see them. Ah. Still flesh, then. Come to the counter
+      before you open that door.
+    mageText: 
+  southArrival: {x: 0, y: 0}
 --- !u!4 &1676724239
 Transform:
   m_ObjectHideFlags: 0
@@ -18108,9 +18166,20 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b65e26d4a4afedc4394930e9166de02f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  index: 1
   roomName: Guard Corridor
   halfSize: {x: 6.85, y: 3.12}
+  doorRule: 0
+  lockedMessage: The guard ward holds while enemies remain.
+  objective: Defeat the guards
+  objectiveMiddle: 
+  objectiveDone: Explore beyond the guard post
+  controlsHint: "Mouse to aim  \xB7  LMB attack  \xB7  Q / E / R skills"
+  entryStory:
+  - speaker: You
+    text: The archer is watching the far door. If I move first, I can get inside
+      its line of fire.
+    mageText: 
+  southArrival: {x: 0, y: 0}
 --- !u!4 &1836643709
 Transform:
   m_ObjectHideFlags: 0
