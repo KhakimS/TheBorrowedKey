@@ -125,7 +125,7 @@ namespace BorrowedKey
                 foreach(var ritual in Room.GetComponentsInChildren<DarkRitual>()){ritual.gameObject.SetActive(false);Destroy(ritual.gameObject);}
                 RefreshDoors();Sound("victory");Talk(Story.Death);return;
             }
-            int gold=e.Kind==EnemyKind.Archer?7:e.Kind==EnemyKind.Orc?12:5;Hero.Bag.AddGold(gold);
+            int gold=e.Kind==EnemyKind.Archer?7:e.Kind==EnemyKind.Orc?12:e.Kind==EnemyKind.Goblin?4:5;Hero.Bag.AddGold(gold);
             if(FoesFallen%3==0)Hero.Bag.Add("scrap");
             Notify("+"+gold+" gold"+(FoesFallen%3==0?"  •  Iron clasp":""));
             if(Room.Alive==0){RefreshDoors();Sound("key",.62f);Notify("The ward breaks. The north door is open.");}

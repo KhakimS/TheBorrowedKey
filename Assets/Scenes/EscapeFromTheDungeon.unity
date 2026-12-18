@@ -3427,7 +3427,7 @@ GameObject:
   - component: {fileID: 318047085}
   - component: {fileID: 318047084}
   m_Layer: 0
-  m_Name: 07  Necromancer's Sanctum
+  m_Name: 08  Necromancer's Sanctum
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7052,6 +7052,7 @@ MonoBehaviour:
   - {fileID: 59717775}
   - {fileID: 1564420324}
   - {fileID: 1126559930}
+  - {fileID: 1126559942}
   - {fileID: 1676724238}
   - {fileID: 318047084}
   heroPrefabs:
@@ -7062,6 +7063,7 @@ MonoBehaviour:
   - {fileID: 4013701486206058405, guid: a0ffa5d3d53faf34cb742ff7474a33f8, type: 3}
   - {fileID: 3548690746035769962, guid: 7d1d3d6c2bc90d54580922342b9ae05e, type: 3}
   - {fileID: 451731510958084566, guid: cea8f10f6b254af448bc8bd3a2d3c606, type: 3}
+  - {fileID: 3119382276846613534, guid: 074756987669484ba3456f34c57906ad, type: 3}
   projectilePrefab: {fileID: 1709337968880367428, guid: 441f3a3b8aefea54b83a13f9ba1438a6, type: 3}
   classes:
   - {fileID: 11400000, guid: 4db1063406ec9914c93dafff14888242, type: 2}
@@ -7090,6 +7092,7 @@ Transform:
   - {fileID: 59717776}
   - {fileID: 1564420325}
   - {fileID: 1126559929}
+  - {fileID: 1126559941}
   - {fileID: 1676724239}
   - {fileID: 318047085}
   m_Father: {fileID: 0}
@@ -11440,6 +11443,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5173707012320374553, guid: 2d4365bfee281234493a81c381fa42e5, type: 3}
+      propertyPath: objectiveDone
+      value: Push on into the goblin den
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11454,6 +11461,79 @@ Transform:
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5173707012320374553, guid: 2d4365bfee281234493a81c381fa42e5, type: 3}
   m_PrefabInstance: {fileID: 1126559928}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b65e26d4a4afedc4394930e9166de02f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+--- !u!1001 &1126559940
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 673706035}
+    m_Modifications:
+    - target: {fileID: 4527583327206007790, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_Name
+      value: 06 GoblinDen
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 154
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+--- !u!4 &1126559941 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8480873403633799504, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+  m_PrefabInstance: {fileID: 1126559940}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1126559942 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5173707012320374553, guid: e71e7416fb334f54b51cd4d050b6d152, type: 3}
+  m_PrefabInstance: {fileID: 1126559940}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
@@ -16059,7 +16139,7 @@ GameObject:
   - component: {fileID: 1676724239}
   - component: {fileID: 1676724238}
   m_Layer: 0
-  m_Name: 06  Merchant's Chamber
+  m_Name: 07  Merchant's Chamber
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
