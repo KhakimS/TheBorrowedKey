@@ -10,11 +10,12 @@ namespace BorrowedKey
         // Spawn points have no sprite, so draw a coloured marker and the enemy name in the Scene view.
         void OnDrawGizmos()
         {
-            Color c = kind == EnemyKind.Orc ? new Color(.45f, .9f, .3f)
+            Color c = kind == EnemyKind.Goblin ? new Color(.2f, 1f, .8f)
+                    : kind == EnemyKind.Orc ? new Color(.45f, .9f, .3f)
                     : kind == EnemyKind.Archer ? new Color(1f, .8f, .2f)
                     : kind == EnemyKind.Necromancer ? new Color(.8f, .4f, 1f)
                     : new Color(1f, .42f, .36f);
-            float radius = kind == EnemyKind.Orc ? .34f : kind == EnemyKind.Necromancer ? .46f : .25f;
+            float radius = kind == EnemyKind.Goblin ? .2f : kind == EnemyKind.Orc ? .34f : kind == EnemyKind.Necromancer ? .46f : .25f;
             Gizmos.color = c;
             Gizmos.DrawWireSphere(transform.position, radius);
             Gizmos.DrawSphere(transform.position, .07f);

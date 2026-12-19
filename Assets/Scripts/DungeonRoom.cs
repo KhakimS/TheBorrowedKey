@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BorrowedKey
 {
     // New kinds go at the end: SpawnPoints in the scene store the number, not the name.
-    public enum EnemyKind { Skeleton, Archer, Necromancer, Orc }
+    public enum EnemyKind { Skeleton, Archer, Necromancer, Orc, Goblin }
     public enum UseKind { Key, CellGate, Forward, Return, Chest, HiddenChest, Merchant, Vault, Escape }
     // What has to happen before the north door of a room opens.
     public enum DoorRule
