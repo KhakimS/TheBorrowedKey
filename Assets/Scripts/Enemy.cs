@@ -47,7 +47,7 @@ namespace BorrowedKey
             if(windup>0){
                 windup-=dt;view.Look(lockedAim);
                 if(windup<=0){
-                    if(Kind==EnemyKind.Archer){game.Shoot(Centre,lockedAim,ShotKind.Arrow,10+room.index);game.Sound("slash",.28f);}
+                    if(Kind==EnemyKind.Archer){game.Shoot(Centre,lockedAim,ShotKind.Arrow,10+room.index);game.Sound("arrow",.28f);}
                     else if(IsOrc){
                         if(dist<OrcHitRange && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(19+room.index);
                         game.Sound("hit",.5f);

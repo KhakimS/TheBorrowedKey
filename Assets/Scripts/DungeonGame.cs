@@ -16,6 +16,7 @@ namespace BorrowedKey
         public Enemy[] enemyPrefabs;
         public Projectile projectilePrefab;
         public ClassData[] classes;
+        [SerializeField] private MenuVolumeBar volumeBar;
         public GameState State { get; private set; }
         public DungeonRoom Room { get; private set; }
         public PlayerHero Hero { get; private set; }
@@ -31,21 +32,25 @@ namespace BorrowedKey
         public string Notice { get; private set; }
         public float NoticeUntil { get; private set; }
         public float WakeAlpha => Mathf.Clamp01(1-(Time.unscaledTime-stateSince)/1.45f);
-        public bool Muted {get; private set;}
+        public int MasterVolume { get; private set; }
+        public bool Muted => MasterVolume == 0;
+        public event Action<int> VolumeChanged;
         public int FoesFallen {get; private set;}
         public int ChestsOpened {get; private set;}
         public bool ShopSell;
         public Vector2 ListScroll;
         static HeroClass? restartAs;
         float stateSince; int line; Line[] lines=Array.Empty<Line>(); Action after; bool chestStory;
-        AudioSource source;
+        const string VolumeKey = "Audio.MasterVolume";
+        const string MutedKey = "Audio.Muted";
+        int lastVolume;
+        AudioSource effects, music;
         System.Collections.Generic.Dictionary<string,AudioClip> sounds=new System.Collections.Generic.Dictionary<string,AudioClip>();
 
         void Awake()
         {
             Time.timeScale=1;Application.targetFrameRate=60;
-            source=gameObject.AddComponent<AudioSource>();source.playOnAwake=false;source.spatialBlend=0;
-            foreach(var clip in Resources.LoadAll<AudioClip>("Sound"))sounds[clip.name]=clip;
+            StartAudio();
             Physics2D.IgnoreLayerCollision(9,10,true);
             for(int i=0;i<rooms.Length;i++){rooms[i].index=i;rooms[i].gameObject.SetActive(false);}   // room number = position in Rooms
             To(GameState.Title);
@@ -59,8 +64,49 @@ namespace BorrowedKey
             if(!ticking){if(Hero)Hero.Halt();if(Room)foreach(var e in Room.Enemies)e.Halt();}
             ListScroll=Vector2.zero;
         }
-        public void Sound(string name,float level=1){if(!Muted && sounds.TryGetValue(name,out var clip))source.PlayOneShot(clip,level*.65f);}
-        public void ToggleSound(){Muted=!Muted;if(!Muted)Sound("select");}
+        void StartAudio()
+        {
+            effects = gameObject.AddComponent<AudioSource>();
+            effects.playOnAwake = false;
+            foreach (var clip in Resources.LoadAll<AudioClip>("Sound")) sounds[clip.name] = clip;
+
+            music = gameObject.AddComponent<AudioSource>();
+            music.playOnAwake = false;
+            music.clip = Resources.Load<AudioClip>("Music/10 - Well Youre Dead Now");
+            music.loop = true;
+            int initial = volumeBar ? volumeBar.DefaultVolume : 75;
+            lastVolume = Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey, initial > 0 ? initial : 75), 1, 100);
+            ApplyVolume(PlayerPrefs.GetInt(MutedKey, initial == 0 ? 1 : 0) == 1 ? 0 : lastVolume);
+            if (volumeBar) volumeBar.Bind(this);
+            music.Play();
+        }
+
+        void ApplyVolume(int percent)
+        {
+            MasterVolume = percent;
+            music.volume = effects.volume = percent / 100f;
+            VolumeChanged?.Invoke(percent);
+        }
+
+        public void SetMasterVolume(float value)
+        {
+            int percent = Mathf.Clamp(Mathf.RoundToInt(value), 0, 100);
+            if (MasterVolume == percent) return;
+            if (percent > 0)
+            {
+                lastVolume = percent;
+                PlayerPrefs.SetInt(VolumeKey, percent);
+            }
+            PlayerPrefs.SetInt(MutedKey, percent == 0 ? 1 : 0);
+            ApplyVolume(percent);
+        }
+
+        public void Sound(string name,float level=1){if(!Muted && sounds.TryGetValue(name,out var clip))effects.PlayOneShot(clip,level*.65f);}
+        public void ToggleSound()
+        {
+            SetMasterVolume(Muted ? lastVolume : 0);
+            if (!Muted) Sound("select");
+        }
         public void Choose(){Sound("select");To(GameState.ChooseClass);}
         public void StartRun(HeroClass role)
         {

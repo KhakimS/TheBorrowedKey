@@ -34,6 +34,7 @@ namespace BorrowedKey
     internal sealed class FantasyGui : IDisposable
     {
         readonly DungeonUiTheme theme;
+        readonly Texture2D pointer, crosshair;
         readonly Dictionary<string,DungeonUiTheme.Region> regions = new Dictionary<string,DungeonUiTheme.Region>();
         readonly Dictionary<(string,int,int),Texture2D> surfaces = new Dictionary<(string,int,int),Texture2D>();
         readonly Color32[] pixels;
@@ -45,6 +46,20 @@ namespace BorrowedKey
             this.theme=theme;
             foreach (var region in theme.regions) regions.Add(region.name,region);
             pixels=theme.atlas.GetPixels32();
+            pointer=CursorTexture(theme.pointer);
+            crosshair=CursorTexture(theme.crosshair);
+        }
+
+        // The atlas stores ARGB32 subassets. Unity's hardware cursor requires readable RGBA32.
+        static Texture2D CursorTexture(Texture2D source)
+        {
+            var texture=new Texture2D(source.width,source.height,TextureFormat.RGBA32,false);
+#if UNITY_EDITOR
+            texture.alphaIsTransparency=true;
+#endif
+            texture.SetPixels32(source.GetPixels32());
+            texture.Apply(false,false);
+            return texture;
         }
 
         Rect Uv(RectInt p) => new Rect((float)p.x/theme.atlas.width,(float)p.y/theme.atlas.height,
@@ -203,7 +218,7 @@ namespace BorrowedKey
 
         public void CursorFor(bool playing)
         {
-            var cursor=playing?theme.crosshair:theme.pointer;
+            var cursor=playing?crosshair:pointer;
             Vector2 hotspot=playing?new Vector2(cursor.width/2,cursor.height/2):new Vector2(5,1);
             Cursor.SetCursor(cursor,hotspot,CursorMode.Auto);
         }
@@ -213,6 +228,8 @@ namespace BorrowedKey
             foreach(var texture in surfaces.Values) UnityEngine.Object.Destroy(texture);
             surfaces.Clear();
             Cursor.SetCursor(null,Vector2.zero,CursorMode.Auto);
+            UnityEngine.Object.Destroy(pointer);
+            UnityEngine.Object.Destroy(crosshair);
         }
     }
 }

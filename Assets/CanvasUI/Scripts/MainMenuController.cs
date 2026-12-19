@@ -9,11 +9,6 @@ namespace BorrowedKey
         [SerializeField] private GameObject mainMenu;
         [SerializeField] private GameObject characterSelection;
 
-        [SerializeField] private Text soundLabel;
-        [SerializeField] private Image soundIcon;
-
-        [SerializeField] private Sprite soundOnSprite;
-        [SerializeField] private Sprite soundOffSprite;
         [Header("Character Selection")]
         [SerializeField] private Text knightStats;
         [SerializeField] private Text mageStats;
@@ -35,8 +30,7 @@ namespace BorrowedKey
             {
                 mainMenu.SetActive(showMenu);
             }
-            if (characterSelection != null &&
-    characterSelection.activeSelf != showSelection)
+            if (characterSelection != null && characterSelection.activeSelf != showSelection)
             {
                 characterSelection.SetActive(showSelection);
 
@@ -45,12 +39,8 @@ namespace BorrowedKey
                     UpdateCharacterSelectionUI();
                 }
             }
-
-            if (showMenu)
-            {
-                UpdateSoundUI();
-            }
         }
+
         public void BackToMainMenu()
         {
             game.To(GameState.Title);
@@ -65,16 +55,7 @@ namespace BorrowedKey
         {
             game.StartRun(HeroClass.Mage);
         }
-        private void UpdateSoundUI()
-        {
-            soundLabel.text = game.Muted
-                ? "Sound off"
-                : "Sound on";
 
-            soundIcon.sprite = game.Muted
-                ? soundOffSprite
-                : soundOnSprite;
-        }
         private void UpdateCharacterSelectionUI()
         {
             foreach (ClassData data in game.classes)
