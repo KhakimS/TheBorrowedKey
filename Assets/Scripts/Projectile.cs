@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace BorrowedKey
 {
-    public enum ShotKind { Bolt, Fireball, Arrow, Hex }
+    public enum ShotKind { Bolt, Fireball, Arrow, Hex, Royal }
     public sealed class Projectile : MonoBehaviour
     {
         DungeonGame game; DungeonRoom room; ShotKind kind; Vector2 direction;
@@ -11,13 +11,13 @@ namespace BorrowedKey
         {
             game=owner; room=owner.Room; kind=type; direction=dir.normalized; damage=power; remaining=2.8f;
             transform.position=at;
-            speed=type==ShotKind.Arrow?5.6f:type==ShotKind.Hex?4.6f:type==ShotKind.Fireball?6.4f:8;
+            speed=type==ShotKind.Royal ? 3.05f : type==ShotKind.Arrow?5.6f:type==ShotKind.Hex?4.6f:type==ShotKind.Fireball?6.4f:8;
             string art=type==ShotKind.Arrow?"arrow":type==ShotKind.Fireball?"flame1":"aura";
             var r=PixelArt.Child(transform,"Missile",PixelArt.Get("Effects/"+art),Vector2.zero,272);
-            r.color=type==ShotKind.Hex?PixelArt.Hex:type==ShotKind.Bolt?PixelArt.Ice:Color.white;
+            r.color=type==ShotKind.Royal ? new Color(1,.09f,.07f) : type==ShotKind.Hex?PixelArt.Hex:type==ShotKind.Bolt?PixelArt.Ice:Color.white;
             PixelArt.Resize(r,type==ShotKind.Arrow?.57f:type==ShotKind.Fireball?.67f:.58f,type==ShotKind.Arrow?.14f:.54f);
             r.transform.rotation=Quaternion.Euler(0,0,Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg);
-            if(type==ShotKind.Hex || type==ShotKind.Bolt){
+            if(type==ShotKind.Hex || type==ShotKind.Bolt || type==ShotKind.Royal){
                 var core=PixelArt.Child(transform,"Core",PixelArt.Get("Effects/disk"),Vector2.zero,273);
                 core.color=type==ShotKind.Hex?new Color(1,.69f,1):Color.white; PixelArt.Resize(core,.19f,.19f);}
         }

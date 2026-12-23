@@ -22,6 +22,15 @@ namespace BorrowedKey
             body = PixelArt.Child(transform,"Animated sprite",PixelArt.Frame(actor,"idle",0,0),Vector2.zero,200);
             body.transform.localScale = Vector3.one*size;
         }
+        public void FaceIdle(Vector2 direction)
+        {
+            locked = flash = elapsed = 0;
+            action = "idle";
+            Look(direction);
+            body.sprite = PixelArt.Frame(actor, action, row, 0);
+            body.color = Color.white;
+            body.sortingOrder = PixelArt.Depth(transform.position.y);
+        }
         public void Look(Vector2 dir)
         {
             if (dir.sqrMagnitude < .001f) return;
@@ -40,7 +49,7 @@ namespace BorrowedKey
         void Update()
         {
             if (!body) return;
-            float dt=Time.deltaTime;
+            float dt = action == "death" && actor == "king" ? Time.unscaledDeltaTime : Time.deltaTime;
             elapsed+=dt; locked-=dt; flash-=dt;
             if (locked <= 0 && action != "idle" && action != "walk" && action!="death") {action="idle"; elapsed=0;}
             int tick=action=="death"?Mathf.Min(3,(int)(elapsed*10)):(int)(elapsed*(action=="walk"?9:7));

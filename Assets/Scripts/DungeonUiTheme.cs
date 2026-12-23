@@ -35,14 +35,19 @@ namespace BorrowedKey
     {
         readonly DungeonUiTheme theme;
         readonly Texture2D pointer, crosshair;
+        readonly Texture fontAtlas;
+        readonly Dictionary<char, CharacterInfo> characters = new Dictionary<char, CharacterInfo>();
         readonly Dictionary<string,DungeonUiTheme.Region> regions = new Dictionary<string,DungeonUiTheme.Region>();
         readonly Dictionary<(string,int,int),Texture2D> surfaces = new Dictionary<(string,int,int),Texture2D>();
         readonly Color32[] pixels;
         readonly List<string> lines = new List<string>();
         readonly StringBuilder buffer = new StringBuilder();
 
-        public FantasyGui(DungeonUiTheme theme)
+        public FantasyGui(DungeonUiTheme theme, Font font)
         {
+            // Use the same 11-pixel bitmap font and spacing as the Canvas.
+            fontAtlas = font.material.mainTexture;
+            foreach (var glyph in font.characterInfo) characters[(char)glyph.index] = glyph;
             this.theme=theme;
             foreach (var region in theme.regions) regions.Add(region.name,region);
             pixels=theme.atlas.GetPixels32();
@@ -132,30 +137,8 @@ namespace BorrowedKey
                 Mathf.Max(1,Mathf.RoundToInt(dest.height))),ScaleMode.StretchToFill,true);
         }
 
-        static int Index(char c)
-        {
-            if(c>='A' && c<='Z')return c-'A';
-            if(c>='a' && c<='z')return 26+c-'a';
-            if(c>='0' && c<='9')return 52+c-'0';
-            switch(c)
-            {
-                case '.':return 110;case ',':return 111;case '!':return 112;case '?':return 113;
-                case ':':return 114;case ';':return 115;case '\'':case '’':return 116;case '"':case '“':case '”':return 117;
-                case '-':case '—':case '–':return 118;case '+':return 119;case '/':return 120;
-                case '(':return 121;case ')':return 122;case '%':return 123;case '#':return 124;
-                case '=':return 125;case '*':return 126;case '<':return 127;case '>':return 128;
-                case '&':return 129;case '_':return 130;case '[':return 131;case ']':return 132;
-                case '@':return 135;case '$':return 136;case '~':return 137;case '\\':return 138;case '|':return 139;
-                case '•':case '·':return 147;case '…':return 148;case '×':return 49;
-                case ' ':return -1;default:return 113;
-            }
-        }
-
-        int Advance(char c)
-        {
-            int index=Index(c);
-            return index<0?3:theme.glyphs[index].advance;
-        }
+        CharacterInfo Glyph(char c) => characters.TryGetValue(c, out var glyph) ? glyph : characters['?'];
+        int Advance(char c) => Glyph(c).advance;
 
         public float Width(string text,float size)
         {
@@ -189,12 +172,16 @@ namespace BorrowedKey
             GUI.color=tint;
             foreach(char c in value)
             {
-                int i=Index(c);
-                if(i<0){x+=3*size;continue;}
-                var glyph=theme.glyphs[i];
-                GUI.DrawTextureWithTexCoords(new Rect(x,y,glyph.pixels.width*size,11*size),
-                    theme.atlas,Uv(glyph.pixels),true);
-                x+=glyph.advance*size;
+                var glyph = Glyph(c);
+                if (glyph.glyphWidth > 0)
+                {
+                    var min = glyph.uvBottomLeft;
+                    var max = glyph.uvTopRight;
+                    var uv = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                    var dest = new Rect(x, y, glyph.glyphWidth * size, glyph.glyphHeight * size);
+                    GUI.DrawTextureWithTexCoords(dest, fontAtlas, uv, true);
+                }
+                x += glyph.advance * size;
             }
         }
 

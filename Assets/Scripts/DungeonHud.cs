@@ -10,7 +10,23 @@ namespace BorrowedKey
         static readonly Color Cream=new Color32(255,244,216,255), Gold=new Color32(255,207,91,255),
             Ash=new Color32(189,196,212,255), Ink=new Color32(47,29,43,255), Mint=new Color32(160,232,183,255),
             Blue=new Color32(134,205,255,255), Violet=new Color32(227,157,245,255);
-        static readonly string[] Stock={"red","blue","sunsword","moonstaff","coat"};
+        [SerializeField] Font inventoryFont;
+        [SerializeField] ItemData[] merchantStock;
+        [SerializeField] ItemData[] innkeeperStock;
+        public ItemData[] Stock => game.chapter.InTavern ? innkeeperStock : merchantStock;
+        int lastTradeFrame = -1;
+
+        public bool Trade(ItemData item)
+        {
+            if (game.State != GameState.Shop || lastTradeFrame == Time.frameCount) return false;
+            var bag = game.Hero.Bag;
+            bool ok = game.ShopSell ? bag.Sell(item) : Stock.Contains(item) && bag.Buy(item);
+            if (!ok) return false;
+            lastTradeFrame = Time.frameCount;
+            game.Notify((game.ShopSell ? "Sold " : "Bought ") + item.title);
+            game.Sound("coins");
+            return true;
+        }
         static readonly string[] Filters={"All","Gear","Potions","Other"};
         static readonly string[] Hotkeys={"LMB","Q","E","R","H","M"};
         static readonly Rect BagButton=new Rect(554,5,35,27), PauseButton=new Rect(595,5,35,27);
@@ -29,7 +45,7 @@ namespace BorrowedKey
             game=GetComponent<DungeonGame>();
             var theme=Resources.Load<DungeonUiTheme>("Themes/DungeonFantasy");
             if(!theme)throw new InvalidOperationException("Missing dungeon UI theme: Themes/DungeonFantasy");
-            ui=new FantasyGui(theme);
+            ui=new FantasyGui(theme, inventoryFont);
             title=Resources.Load<Texture2D>("Art/Shell/title");
         }
 
@@ -37,9 +53,9 @@ namespace BorrowedKey
 
         void Update()
         {
-            bool aim=game.State==GameState.Exploring && !PointerOnMenuButton();
+            bool aim=game.State==GameState.Exploring && !game.Room.Peaceful && !PointerOnMenuButton();
             if(!cursorSet || aim!=aimCursor){ui.CursorFor(aim);cursorSet=true;aimCursor=aim;}
-            if(game.State!=previous && (game.State==GameState.Inventory || game.State==GameState.Shop))
+            if(game.State!=previous && game.State==GameState.Inventory)
             {
                 category=0;firstRow=0;selected=null;
             }
@@ -132,11 +148,9 @@ namespace BorrowedKey
                     case GameState.ChooseClass: break;
                     case GameState.Waking: Shade(game.WakeAlpha);break;
                     case GameState.Dialogue:break;
-                    case GameState.Inventory: Bag(false);break;
-                    case GameState.Shop: Bag(true);break;
+                    case GameState.Inventory: Bag();break;
                     case GameState.Paused:
                     case GameState.Defeated:
-                    case GameState.Complete:
                         break;
                     case GameState.Exploring: break;
                 }
@@ -208,7 +222,7 @@ namespace BorrowedKey
             }
             ui.Box(R(173,5,288,37),"tooltip");
             ui.Image(R(180,15,16,16),"icon_quest");
-            Text(R(199,9,255,11),(game.Room.index+1)+" / "+game.rooms.Length+"  ·  "+game.Room.roomName,1,Gold,Center);
+            Text(R(199,9,255,11),game.Room.DungeonStage+" / "+game.DungeonStages+"  ·  "+game.Room.roomName,1,Gold,Center);
             Text(R(197,21,257,16),game.Objective,1.17f,Cream,Center);
             ui.Box(R(475,5,73,27),"tooltip");ItemIcon(R(482,11,16,16),"coin");
             Text(R(502,10,40,17),h.Bag.Gold.ToString(),1.45f,Gold);
@@ -218,7 +232,7 @@ namespace BorrowedKey
             if(boss && game.State==GameState.Exploring)
             {
                 ui.Box(R(209,46,217,34),"tooltip");
-                Text(R(216,48,203,12),"Necromancer  ·  Phase "+(boss.SecondPhase?"II":"I"),1.15f,Violet,Center);
+                Text(R(216,48,203,12),boss.BossTitle,1.15f,Violet,Center);
                 Meter(R(224,62,187,15),boss.Health/(float)boss.MaxHealth,false,new Color(1,.60f,1));
             }
         }
@@ -276,24 +290,6 @@ namespace BorrowedKey
             if(Button(R(491,321,104,23),"Continue",true,"icon_play"))game.Advance();
         }
 
-        void Modal()
-        {
-            bool won=game.State==GameState.Complete,dead=game.State==GameState.Defeated;
-            Shade(.78f);
-            ui.Box(R(145,80,350,222),won?"panel_wood":"panel_stone");
-            Ribbon(R(122,49,396,49),won?"Dungeon escaped":dead?"You fell in the dark":"Paused",2.35f);
-            ui.Box(R(166,116,308,76),"tooltip");
-            string message=won?game.FoesFallen+" foes defeated   ·   "+game.ChestsOpened+" chests opened   ·   "+game.Hero.Bag.Gold+" gold":
-                dead?"The key is still there. Try the lock again.":"WASD move   ·   LMB attack   ·   Q / E / R skills\nF interact   ·   I inventory   ·   H heal   ·   M mana";
-            Text(R(178,124,284,20),won?"Level 1 Completed":dead?"Escape from the Dungeon":game.Room.roomName,1.5f,Gold,Center);
-            Text(R(176,147,288,34),message,1.15f,Cream,Center,true);
-            if(Button(R(202,204,236,29),won?"Play again":dead?"Retry as "+game.Hero.Stats.role:"Resume",true,"icon_play",1.55f))
-            {
-                if(won||dead)game.Restart(dead);else game.To(GameState.Exploring);
-            }
-            if(!won && Button(R(221,246,198,24),"Main menu",true,"icon_back"))game.Restart(false);
-        }
-
         static string SlotArt(ItemData item)
         {
             if(item.rarity==Rarity.Epic)return "slot_epic";
@@ -307,30 +303,25 @@ namespace BorrowedKey
             bool potion=item.kind==ItemKind.Healing||item.kind==ItemKind.Mana;
             return tab==0 || (tab==1 && gear) || (tab==2 && potion) || (tab==3 && !gear && !potion);
         }
-        void Bag(bool trading)
+        void Bag()
         {
             Shade(.88f);
             var h=game.Hero;var bag=h.Bag;
-            Ribbon(R(164,2,312,41),trading?"The Merchant":"Inventory",2.2f);
+            Ribbon(R(164,2,312,41),"Inventory",2.2f);
             if(Square(R(599,10,28,28),"icon_close")){game.To(GameState.Exploring);return;}
             ui.Box(R(12,48,208,99),"panel_wood");
             ui.Box(R(22,58,188,79),"tooltip");
             Portrait(R(27,66,37,37),h.Stats.actor);
             Text(R(71,62,127,18),h.Stats.role.ToString(),1.5f,Gold);
             ItemIcon(R(72,82,14,14),"coin");Text(R(91,80,103,17),bag.Gold+" gold",1.2f,Cream);
-            Text(R(28,103,176,14),"Weapon: "+(bag.Weapon?bag.Weapon.title:"Unequipped"),1.05f,Cream);
-            Text(R(28,118,176,13),"Armour: "+(bag.Armour?bag.Armour.title:"Unequipped"),1.05f,Ash);
+            string weapon="Weapon: "+(bag.Weapon?bag.Weapon.title:"None ("+h.Attack+" ATK)");
+            Text(R(28,103,176,14),weapon,Mathf.Min(1.05f,176f/ui.Width(weapon,1)),Cream);
+            string armour = "Armour: " + (bag.Armour ? bag.Armour.title : "Unequipped") + " (" + h.Defence + " DEF)";
+            Text(R(28,118,176,13),armour,Mathf.Min(1.05f,176f/ui.Width(armour,1)),Ash);
             ui.Box(R(226,48,401,298),"panel_parchment");
-            if(trading)
-            {
-                if(Tab(R(248,61,70,23),"Buy",!game.ShopSell) && game.ShopSell){game.ShopSell=false;selected=null;firstRow=0;}
-                if(Tab(R(323,61,70,23),"Sell",game.ShopSell) && !game.ShopSell){game.ShopSell=true;selected=null;firstRow=0;}
-                if(Button(R(416,61,185,23),"Ask about the key",true,"icon_quest",1.05f))game.AskMerchant();
-            }
-            else for(int i=0;i<Filters.Length;i++)
+            for(int i=0;i<Filters.Length;i++)
                 if(Tab(R(246+i*89,62,84,22),Filters[i],i==category) && i!=category){category=i;selected=null;firstRow=0;}
-            var list=trading && !game.ShopSell?Stock.Select(id=>bag.Catalog[id]).ToArray():
-                bag.Counts.Keys.Select(id=>bag.Catalog[id]).Where(it=>trading||InCategory(it,category))
+            var list=bag.Counts.Keys.Select(id=>bag.Catalog[id]).Where(it=>InCategory(it,category))
                     .OrderBy(it=>it.kind).ThenBy(it=>it.title).ToArray();
             var chosen=list.FirstOrDefault(it=>it.id==selected)??list.FirstOrDefault();
             selected=chosen?chosen.id:null;
@@ -349,18 +340,18 @@ namespace BorrowedKey
                 if(!item)continue;
                 if(active && item.rarity>=Rarity.Rare)Fill(R(r.x+10,r.yMax-5,r.width-20,2),RarityColor(item.rarity));
                 ItemIcon(R(r.x+8,r.y+8,42,42),item.icon);
-                string count=trading && !game.ShopSell?item.buyPrice+"G":bag.Count(item.id)>1?"x"+bag.Count(item.id):"";
+                string count=bag.Count(item.id)>1?"x"+bag.Count(item.id):"";
                 Text(R(r.x+3,r.yMax-14,r.width-7,12),count,1.05f,Gold,Right,false,true);
                 if(bag.Equipped(item))Text(R(r.x+4,r.y+3,24,10),"E",1,Mint,Left,false,true);
                 if(Hit(r)){selected=item.id;chosen=item;game.Sound("select",.4f);}
             }
             if(maxRow>0)ScrollRows(maxRow);
             ui.Box(R(12,152,208,194),"panel_stone");
-            if(chosen)Details(chosen,trading);
+            if(chosen)Details(chosen);
             else Text(R(32,178,168,124),"No items in this section.",1.3f,Cream,Center,true,true);
             if(!chosen)Text(R(249,305,353,25),"This section is empty.",1.2f,Ink,Center);
             else if(Time.unscaledTime<game.NoticeUntil)Text(R(245,301,361,30),game.Notice,1.1f,Ink,Center,true);
-            else Text(R(245,301,361,30),trading?"Select an item to see its price and stats.":"Select an item to inspect, equip or use it.",1.1f,Ink,Center,true);
+            else Text(R(245,301,361,30),"Select an item to inspect, equip or use it.",1.1f,Ink,Center,true);
         }
 
         void ScrollRows(int maxRow)
@@ -391,7 +382,7 @@ namespace BorrowedKey
                 input.Use();
             }
         }
-        void Details(ItemData item,bool trading)
+        void Details(ItemData item)
         {
             var h=game.Hero;var bag=h.Bag;
             ui.Box(R(22,164,188,131),"tooltip");
@@ -403,22 +394,12 @@ namespace BorrowedKey
             Text(R(32,236,168,33),item.description,1.12f,Cream,Left,true);
             string info="Owned "+bag.Count(item.id)+(bag.Equipped(item)?"   ·   Equipped":"")+(item.affinity!=Affinity.Any?"   ·   "+item.affinity:"");
             Text(R(32,275,169,14),info,1.02f,Ash);
-            bool enabled;string caption;
-            if(trading && !game.ShopSell){caption="Buy  "+item.buyPrice+" G";enabled=bag.Gold>=item.buyPrice && item.Fits(bag.Hero);}
-            else if(trading){caption=item.sellPrice>0?"Sell  "+item.sellPrice+" G":"Quest item";enabled=item.sellPrice>0 && bag.Count(item.id)>(bag.Equipped(item)?1:0);}
-            else
-            {
-                bool potion=item.kind==ItemKind.Healing||item.kind==ItemKind.Mana;
-                caption=bag.Equipped(item)?"Equipped":potion?"Use potion":item.kind==ItemKind.Treasure?"Trade good":item.kind==ItemKind.Quest?"Quest item":"Equip";
-                enabled=!bag.Equipped(item) && item.kind!=ItemKind.Treasure && item.kind!=ItemKind.Quest && item.Fits(bag.Hero) &&
-                    !(item.kind==ItemKind.Mana && !game.IsMage);
-            }
+            bool potion=item.kind==ItemKind.Healing||item.kind==ItemKind.Mana;
+            string caption=bag.Equipped(item)?"Equipped":potion?"Use potion":item.kind==ItemKind.Treasure?"Trade good":item.kind==ItemKind.Quest?"Quest item":"Equip";
+            bool enabled=!bag.Equipped(item) && item.kind!=ItemKind.Treasure && item.kind!=ItemKind.Quest && item.Fits(bag.Hero) &&
+                !(item.kind==ItemKind.Mana && !game.IsMage);
             if(!Button(R(30,304,172,25),caption,enabled))return;
-            if(trading)
-            {
-                if(game.ShopSell?bag.Sell(item):bag.Buy(item)){game.Notify((game.ShopSell?"Sold ":"Bought ")+item.title);game.Sound("coins");}
-            }
-            else if(item.kind==ItemKind.Healing||item.kind==ItemKind.Mana)h.Drink(item.kind==ItemKind.Mana);
+            if(potion)h.Drink(item.kind==ItemKind.Mana);
             else if(bag.Equip(item)){game.Notify("Equipped "+item.title);game.Sound("guard");}
         }
     }

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   role: 0
   actor: hero
-  startingWeapon: iron
+  baseAttack: 12
   health: 125
   mana: 0
   defence: 3

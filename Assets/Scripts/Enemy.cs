@@ -6,13 +6,19 @@ namespace BorrowedKey
     public sealed class Enemy : MonoBehaviour
     {
         public EnemyKind Kind { get; private set; }
-        public bool IsBoss => Kind==EnemyKind.Necromancer;
+        public DarkKing King { get; private set; }
+        public CastleCaster Caster { get; private set; }
+        public CastleCaster Summoner { get; set; }
+        public bool IsBoss => Kind==EnemyKind.Necromancer || Kind==EnemyKind.DarkKing;
+        public string BossTitle => King ? King.Title : "Necromancer  ·  Phase " + (SecondPhase ? "II" : "I");
         public bool IsOrc => Kind==EnemyKind.Orc;
         public bool IsGoblin => Kind==EnemyKind.Goblin;
         public int Health { get; private set; }
         public int MaxHealth { get; private set; }
         public bool SecondPhase { get; private set; }
-        public Vector2 Centre => (Vector2)transform.position + Vector2.up*(IsBoss?.75f:IsOrc?.56f:IsGoblin?.36f:.44f);
+        public Vector2 Centre => room ? room.AimPoint(transform.position,
+            King ? King.scale * .5f : Caster ? Caster.scale * .44f :
+            IsBoss ? .75f : IsOrc ? .56f : IsGoblin ? .36f : .44f) : (Vector2)transform.position;
         // Orc: slow, tanky brute with a long, telegraphed axe swing that hits hard.
         const float OrcScale=1.25f, OrcReach=1.1f, OrcHitRange=1.6f, OrcWindup=.58f, OrcRecovery=1.75f;
         // Goblin: small, fast swarmer. Low health, quick jabs that hit lightly, circles in from the side.
@@ -25,7 +31,32 @@ namespace BorrowedKey
         {
             game=owner;room=stage;Kind=kind;home=transform.position;side=home.x<room.Origin.x?-1:1;
             body=GetComponent<Rigidbody2D>();view=GetComponent<ActorView>();
-            MaxHealth=IsBoss?215:kind==EnemyKind.Archer?24+stage.index*2:IsOrc?62+stage.index*4:IsGoblin?16+stage.index*2:30+stage.index*3;Health=MaxHealth;
+            if (kind == EnemyKind.DarkKing)
+            {
+                King = GetComponent<DarkKing>();
+                MaxHealth = Health = King.health;
+                view.StartView("king", new Color(1,.24f,.16f), King.scale);
+                King.Begin(game, this, view, body);
+                return;
+            }
+            if (kind == EnemyKind.CastleNecromancer)
+            {
+                Caster = GetComponent<CastleCaster>();
+                MaxHealth = Health = Caster.health;
+                view.StartView("necromancer", PixelArt.Hex, Caster.scale);
+                Caster.Begin(game, this, view, side);
+                return;
+            }
+            MaxHealth = kind switch
+            {
+                EnemyKind.Orc => 62 + stage.index * 4,
+                _ when stage.InCastle => 30,
+                EnemyKind.Necromancer => 215,
+                EnemyKind.Archer => 24 + stage.index * 2,
+                EnemyKind.Goblin => 16 + stage.index * 2,
+                _ => 30 + stage.index * 3
+            };
+            Health = MaxHealth;
             string art=IsBoss?"necromancer":kind==EnemyKind.Archer?"archer":IsOrc?"orc":IsGoblin?"goblin":"skeleton";
             view.StartView(art,IsBoss?PixelArt.Hex:new Color(.96f,.47f,.39f),IsBoss?1.55f:IsOrc?OrcScale:IsGoblin?GoblinScale:1);
             attack=1.0f+Mathf.Abs(home.x-room.Origin.x)*.13f;bossMove=6;ritual=4;summon=2.9f;patrol=Mathf.Abs(home.x);
@@ -34,11 +65,13 @@ namespace BorrowedKey
         void FixedUpdate(){if(body && !dying && game.State==GameState.Exploring)body.velocity=intent;}
         void Update()
         {
-            if(!game || !game.Hero || dying || game.State!=GameState.Exploring)return;
+            if(!game || !game.Hero || dying || game.State!=GameState.Exploring || game.InputLocked)return;
             float dt=Time.deltaTime;attack-=dt;slow-=dt;patrol+=dt;intent=Vector2.zero;
             Vector2 feet=transform.position, to=game.Hero.Feet-feet;
             float dist=to.magnitude;Vector2 dir=to.normalized;
-            if(IsBoss){BossBrain(dt,dir);return;}
+            if (King) { intent = King.Tick(dt, to); return; }
+            if (Caster) { Caster.Tick(dt); return; }
+            if(Kind == EnemyKind.Necromancer){BossBrain(dt,dir);return;}
             if(!alert)alert=dist<5.9f && room.LineOpen(Centre,game.Hero.Centre);
             if(!alert){
                 Vector2 post=home+Vector2.right*(Mathf.Sin(patrol*.78f)*.65f);
@@ -56,7 +89,7 @@ namespace BorrowedKey
                         if(dist<GoblinHitRange && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(4+room.index);
                         game.Sound("slash",.25f);
                     }
-                    else if(dist<1.28f && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(12+room.index);
+                    else if(dist<1.28f && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(Summoner ? 12 : 12+room.index);
                 }return;
             }
             bool clear=room.LineOpen(Centre,game.Hero.Centre);
@@ -75,7 +108,7 @@ namespace BorrowedKey
                 if(dist>GoblinReach || !clear)Walk(dir+Vector2.Perpendicular(dir)*side*(dist>2f?.45f:0),GoblinSpeed+.05f*room.index);
                 else if(attack<=0)Prepare(dir,GoblinWindup,GoblinRecovery);
                 else{view.Motion(Vector2.zero);view.Look(dir);}
-            }else if(dist>.88f || !clear)Walk(dir,1.65f+.08f*room.index);
+            }else if(dist>.88f || !clear)Walk(dir,Summoner ? 1.8f : 1.65f+.08f*room.index);
             else if(attack<=0)Prepare(dir,.30f,1.12f);
             else{view.Motion(Vector2.zero);view.Look(dir);}
         }
@@ -112,13 +145,21 @@ namespace BorrowedKey
         public void Chill(float duration){slow=Mathf.Max(slow,duration);}
         public void Take(int damage)
         {
-            if(dying)return;alert=true;Health=Mathf.Max(0,Health-damage);view.Hurt();
+            if(dying || (King && King.Protected))return;
+            alert = true;
+            Health = King ? King.ApplyDamage(Health, damage) : Mathf.Max(0,Health-damage);
+            view.Hurt();
             VisualPulse.Show(room.transform,Centre,"impact",Color.white,new Vector2(.55f,.55f),.19f,275,false,5);
             if(Health==0){
                 dying=true;Halt();GetComponent<CircleCollider2D>().enabled=false;room.Enemies.Remove(this);
-                view.Play("death",.42f);game.EnemyDied(this);Destroy(gameObject,.43f);return;
+                if (Caster) Caster.CancelCasts();
+                if (King) King.Stop();
+                view.Play("death",.42f);
+                game.EnemyDied(this);
+                if (!King) Destroy(gameObject,.43f);
+                return;
             }
-            if(IsBoss && !SecondPhase && Health*2<=MaxHealth){SecondPhase=true;attack=.82f;summon=.85f;game.Talk(Story.Phase);}
+            if(Kind == EnemyKind.Necromancer && !SecondPhase && Health*2<=MaxHealth){SecondPhase=true;attack=.82f;summon=.85f;game.Talk(Story.Phase);}
         }
         public void Dismiss(){dying=true;room.Enemies.Remove(this);gameObject.SetActive(false);Destroy(gameObject);}
     }

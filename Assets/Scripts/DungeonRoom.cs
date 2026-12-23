@@ -4,18 +4,19 @@ using UnityEngine;
 namespace BorrowedKey
 {
     // New kinds go at the end: SpawnPoints in the scene store the number, not the name.
-    public enum EnemyKind { Skeleton, Archer, Necromancer, Orc, Goblin }
-    public enum UseKind { Key, CellGate, Forward, Return, Chest, HiddenChest, Merchant, Vault, Escape }
+    public enum EnemyKind { Skeleton, Archer, Necromancer, Orc, Goblin, CastleNecromancer, DarkKing }
+    public enum UseKind { Key, CellGate, Forward, Return, Chest, HiddenChest, Merchant, Vault, Escape, Kenny, InnDoor, Patron, Innkeeper, NorthRoad, Supplies }
     // What has to happen before the north door of a room opens.
     public enum DoorRule
     {
         [Tooltip("Door opens once every enemy in the room is dead.")] ClearEnemies,
         [Tooltip("Prison cell: find the key, then unlock the cell gate.")] CellGate,
         [Tooltip("Shop: door opens after talking to the Merchant. No fighting.")] Merchant,
-        [Tooltip("Final room: beat the boss, claim the coffer, escape.")] Boss
+        [Tooltip("Final room: beat the boss, claim the coffer, escape.")] Boss,
+        Forest, Tavern, Entrance, Bones, Throne
     }
 
-    // One line of dialogue. Speaker must be one of: You, Merchant, Necromancer (picks the portrait).
+    // Speaker names select portraits. The Mage can have an alternate line.
     [System.Serializable]
     public sealed class StoryLine
     {
@@ -32,6 +33,13 @@ namespace BorrowedKey
     {
         public int index { get; set; }
         public string roomName;
+        [Tooltip("Keep the preceding dungeon stage number for an additional chamber.")]
+        public bool subRoom;
+        public int DungeonStage { get; set; }
+        [Range(0, 3)] public int castleStage;
+        public bool InCastle => castleStage > 0;
+        public bool InDungeon => !InCastle && doorRule != DoorRule.Forest && doorRule != DoorRule.Tavern;
+        public bool Peaceful => doorRule == DoorRule.Forest || doorRule == DoorRule.Tavern || doorRule == DoorRule.Entrance;
         [Tooltip("Half the width/height of the walkable floor (the yellow box in the Scene view).")]
         public Vector2 halfSize;
 
@@ -57,6 +65,8 @@ namespace BorrowedKey
         [Header("Where the hero appears")]
         [Tooltip("Arrival point when coming from the south, relative to the room centre. (0,0) = just inside the bottom door.")]
         public Vector2 southArrival;
+        [Tooltip("Optional scene marker. Its local up axis is the arrival facing.")]
+        public Transform arrival;
         public List<Enemy> Enemies { get; } = new List<Enemy>();
         public WorldInteract[] Places { get; private set; }
         public bool Visited { get; private set; }
@@ -84,14 +94,24 @@ namespace BorrowedKey
             Gizmos.color = new Color(1f, .85f, .2f, .9f);
             Gizmos.DrawWireCube(transform.position, new Vector3(halfSize.x * 2, halfSize.y * 2, 0));
             Gizmos.color = new Color(.3f, 1f, .5f, .9f);
-            Gizmos.DrawWireSphere(transform.position + (southArrival != Vector2.zero ? (Vector3)southArrival : new Vector3(0, -halfSize.y + .78f, 0)), .2f);
+            Gizmos.DrawWireSphere(Entry(true), .2f);
             Gizmos.DrawWireSphere(transform.position + new Vector3(0, halfSize.y - .74f, 0), .2f);
         }
         public Vector2 Entry(bool fromSouth)
         {
+            if(fromSouth && arrival) return arrival.position;
             if(fromSouth && southArrival!=Vector2.zero) return Origin+southArrival;
             return Origin+new Vector2(0,fromSouth ? -halfSize.y+.78f : halfSize.y-.74f);
         }
+        // The colliders are at the feet but shots use the upper body. Keep targets
+        // just inside the back wall even when an actor is pressed against it.
+        public Vector2 AimPoint(Vector2 feet, float height)
+        {
+            float top = feet.y + height;
+            if (InCastle) top = Mathf.Min(top, Origin.y + halfSize.y - .16f);
+            return new Vector2(feet.x, top);
+        }
+
         public bool LineOpen(Vector2 a,Vector2 b,float radius=.04f)
         {
             Vector2 delta=b-a;

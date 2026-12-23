@@ -1,0 +1,18 @@
+This font is free and can be distributed freely. If possible, you can indicate the author of the font.
+You can use this font for both non-commercial and commercial purposes.
+
+Font characteristics:
+	Name: [LazyFox Pixel Font 2]
+	Monospace: false
+	Colored: false
+	Height: 11px
+	Default width: 5px (Min:2 Max:8)
+	Content: [Symbols][Numbers][Eng letters][Ru letters]
+
+Settings file - config file for font converter.
+
+A site that converts png to ttf:
+https://yal.cc/r/20/pixelfont/
+
+Font author: LazyFox
+https://lazy-fox.itch.io/This project uses LazyFox Pixel Font 2 from the supplied glyph table, repacked as a point-filtered Unity bitmap font with extra punctuation. Original font by LazyFox (CC BY 4.0). https://creativecommons.org/licenses/by/4.0/

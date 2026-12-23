@@ -5,18 +5,25 @@ using UnityEngine.SceneManagement;
 
 namespace BorrowedKey
 {
-    public enum GameState { Title, ChooseClass, Waking, Exploring, Dialogue, Inventory, Shop, Paused, Defeated, Complete }
+    public enum GameState { Title, ChooseClass, Waking, Exploring, Dialogue, Inventory, Shop, Paused, Defeated, Transition = 10, ConfirmDeparture }
 
     [DefaultExecutionOrder(-50)]
     public sealed class DungeonGame : MonoBehaviour
     {
         public Camera View;
         public DungeonRoom[] rooms;
+        public LanternChapter chapter;
+        public CastleChapter castle;
+        public bool InputLocked => Time.frameCount == DialogueFrame;
+        public int DungeonStages { get; private set; }
+        public int DialogueFrame { get; private set; } = -1;
         public PlayerHero[] heroPrefabs;
         public Enemy[] enemyPrefabs;
         public Projectile projectilePrefab;
         public ClassData[] classes;
         [SerializeField] private MenuVolumeBar volumeBar;
+        [Header("Location music")]
+        [SerializeField] AudioClip dungeonMusic, lanternMusic, castleIntro, castleMusic;
         public GameState State { get; private set; }
         public DungeonRoom Room { get; private set; }
         public PlayerHero Hero { get; private set; }
@@ -25,7 +32,24 @@ namespace BorrowedKey
         public bool IsMage => Hero && Hero.Stats.role==HeroClass.Mage;
         public bool HasKey, GateOpen, BossDead, VaultClaimed;
         public bool MetMerchant { get; private set; }
-        public bool CanAdvance => Room && (Room.doorRule==DoorRule.CellGate ? GateOpen : Room.doorRule==DoorRule.Merchant ? MetMerchant : Room.Alive==0);
+        public bool CanAdvance
+        {
+            get
+            {
+                if (!Room) return false;
+                switch (Room.doorRule)
+                {
+                    case DoorRule.CellGate: return GateOpen;
+                    case DoorRule.Merchant: return MetMerchant;
+                    case DoorRule.Boss: return BossDead && VaultClaimed;
+                    case DoorRule.Forest: return chapter.MetKenny;
+                    case DoorRule.Tavern: return chapter.Ready;
+                    case DoorRule.Bones: return castle.CastersSlain == 2;
+                    case DoorRule.Throne: return false;
+                    default: return Room.Alive == 0;
+                }
+            }
+        }
         public Line CurrentLine => lines[line];
         public int LineNumber => line+1;
         public int LineCount => lines.Length;
@@ -39,12 +63,55 @@ namespace BorrowedKey
         public int ChestsOpened {get; private set;}
         public bool ShopSell;
         public Vector2 ListScroll;
-        static HeroClass? restartAs;
+        // Only an explicit retry carries the current run through the scene reload.
+        static (HeroClass role, TavernCheckpoint checkpoint)? pendingRetry;
+        TavernCheckpoint tavernCheckpoint;
+        public bool HasTavernCheckpoint => Room == chapter.tavern || tavernCheckpoint != null;
+
+        sealed class TavernCheckpoint
+        {
+            readonly Inventory.Snapshot inventory;
+            readonly Resident[] patrons;
+            readonly bool metKenny, metInnkeeper, hasKey, gateOpen, bossDead, vaultClaimed, metMerchant, chestStory;
+            readonly int kills, chests;
+
+            public TavernCheckpoint(DungeonGame game)
+            {
+                inventory = new Inventory.Snapshot(game.Hero.Bag);
+                var inn = game.chapter;
+                patrons = inn.patrons.Where(p => inn.Heard(p.id)).Select(p => p.id).ToArray();
+                metKenny = inn.MetKenny;
+                metInnkeeper = inn.MetInnkeeper;
+                hasKey = game.HasKey;
+                gateOpen = game.GateOpen;
+                bossDead = game.BossDead;
+                vaultClaimed = game.VaultClaimed;
+                metMerchant = game.MetMerchant;
+                chestStory = game.chestStory;
+                kills = game.FoesFallen;
+                chests = game.ChestsOpened;
+            }
+
+            public void Restore(DungeonGame game)
+            {
+                inventory.Restore(game.Hero.Bag);
+                game.chapter.RestoreConversations(metKenny, metInnkeeper, patrons);
+                game.HasKey = hasKey;
+                game.GateOpen = gateOpen;
+                game.BossDead = bossDead;
+                game.VaultClaimed = vaultClaimed;
+                game.MetMerchant = metMerchant;
+                game.chestStory = chestStory;
+                game.FoesFallen = kills;
+                game.ChestsOpened = chests;
+            }
+        }
+
         float stateSince; int line; Line[] lines=Array.Empty<Line>(); Action after; bool chestStory;
         const string VolumeKey = "Audio.MasterVolume";
         const string MutedKey = "Audio.Muted";
         int lastVolume;
-        AudioSource effects, music;
+        AudioSource effects, music, intro;
         System.Collections.Generic.Dictionary<string,AudioClip> sounds=new System.Collections.Generic.Dictionary<string,AudioClip>();
 
         void Awake()
@@ -52,12 +119,25 @@ namespace BorrowedKey
             Time.timeScale=1;Application.targetFrameRate=60;
             StartAudio();
             Physics2D.IgnoreLayerCollision(9,10,true);
-            for(int i=0;i<rooms.Length;i++){rooms[i].index=i;rooms[i].gameObject.SetActive(false);}   // room number = position in Rooms
+            for (int i = 0; i < rooms.Length; i++)
+            {
+                var room = rooms[i];
+                room.index = i;
+                if (room.InDungeon && !room.subRoom) DungeonStages++;
+                room.DungeonStage = DungeonStages;
+                room.gameObject.SetActive(false);
+            }
             To(GameState.Title);
-            if(restartAs.HasValue){var chosen=restartAs.Value;restartAs=null;StartRun(chosen);}
+            if (pendingRetry.HasValue)
+            {
+                var retry = pendingRetry.Value;
+                pendingRetry = null;
+                BeginRun(retry.role, retry.checkpoint);
+            }
         }
         public void To(GameState value)
         {
+            if (value == GameState.Exploring && State != GameState.Exploring) DialogueFrame = Time.frameCount;
             State=value;stateSince=Time.unscaledTime;
             bool ticking=value==GameState.Exploring;
             Time.timeScale=ticking?1:0;
@@ -71,20 +151,38 @@ namespace BorrowedKey
             foreach (var clip in Resources.LoadAll<AudioClip>("Sound")) sounds[clip.name] = clip;
 
             music = gameObject.AddComponent<AudioSource>();
-            music.playOnAwake = false;
-            music.clip = Resources.Load<AudioClip>("Music/10 - Well Youre Dead Now");
+            intro = gameObject.AddComponent<AudioSource>();
+            music.playOnAwake = intro.playOnAwake = false;
+            intro.clip = castleIntro;
             music.loop = true;
             int initial = volumeBar ? volumeBar.DefaultVolume : 75;
             lastVolume = Mathf.Clamp(PlayerPrefs.GetInt(VolumeKey, initial > 0 ? initial : 75), 1, 100);
             ApplyVolume(PlayerPrefs.GetInt(MutedKey, initial == 0 ? 1 : 0) == 1 ? 0 : lastVolume);
             if (volumeBar) volumeBar.Bind(this);
-            music.Play();
+            PlayMusic(dungeonMusic);
+        }
+
+        void PlayMusic(AudioClip track)
+        {
+            if (music.clip == track) return;
+            music.Stop();
+            intro.Stop();
+            music.clip = track;
+            if (track == castleMusic && castleIntro)
+            {
+                // Track 2 has a one-off opening. Schedule the loop on the audio clock
+                // so the handoff stays in time even during a fade or paused dialogue.
+                double start = AudioSettings.dspTime + .1;
+                intro.PlayScheduled(start);
+                music.PlayScheduled(start + (double)castleIntro.samples / castleIntro.frequency);
+            }
+            else music.Play();
         }
 
         void ApplyVolume(int percent)
         {
             MasterVolume = percent;
-            music.volume = effects.volume = percent / 100f;
+            music.volume = intro.volume = effects.volume = percent / 100f;
             VolumeChanged?.Invoke(percent);
         }
 
@@ -108,38 +206,87 @@ namespace BorrowedKey
             if (!Muted) Sound("select");
         }
         public void Choose(){Sound("select");To(GameState.ChooseClass);}
-        public void StartRun(HeroClass role)
+        public void StartRun(HeroClass role) => BeginRun(role, null);
+
+        void BeginRun(HeroClass role, TavernCheckpoint checkpoint)
         {
             if(Hero)return;
             Hero=Instantiate(heroPrefabs[(int)role]);Hero.StartHero(this,classes[(int)role]);
+            if (checkpoint != null)
+            {
+                checkpoint.Restore(this);
+                EnterRoom(chapter.tavern.index, true);
+                Notify("Back at The Last Lantern");
+                return;
+            }
             EnterRoom(0,true);To(GameState.Waking);
         }
         public void EnterRoom(int index,bool fromSouth)
         {
             if(index<0 || index>=rooms.Length || !Hero)return;
+            DialogueFrame = Time.frameCount;
             if(Room){
-                foreach(var p in Room.GetComponentsInChildren<Projectile>()) {p.gameObject.SetActive(false);Destroy(p.gameObject);}
-                foreach(var r in Room.GetComponentsInChildren<DarkRitual>()) {r.gameObject.SetActive(false);Destroy(r.gameObject);}
+                // Save after shopping and talking, before any castle loot or damage.
+                if (Room == chapter.tavern) tavernCheckpoint = new TavernCheckpoint(this);
+                ClearEffects();
                 Room.gameObject.SetActive(false);
             }
-            NoticeUntil=0;Room=rooms[index];bool wasVisited=Room.Visited;Room.Enter(this);Hero.Warp(Room.Entry(fromSouth));
-            View.transform.position=new Vector3(Room.Origin.x,Room.Origin.y,-10);
-            Physics2D.SyncTransforms();Nearest=null;To(GameState.Exploring);RefreshDoors();
+            ClearNotice();
+            Room = rooms[index];
+            PlayMusic(Room.InCastle ? castleMusic : Room.InDungeon ? dungeonMusic : lanternMusic);
+            bool wasVisited = Room.Visited;
+            Room.Enter(this);
+            Hero.Warp(Room.Entry(fromSouth));
+            // Keep both bosses below the shared health bar when combat begins.
+            float framing = Room.doorRule switch
+            {
+                DoorRule.Boss => .8f,
+                DoorRule.Throne => 1.2f,
+                DoorRule.Tavern => .35f,
+                _ => Room.InCastle ? .55f : 0
+            };
+            View.transform.position=new Vector3(Room.Origin.x,Room.Origin.y + framing,-10);
+            if (Room.Peaceful) Hero.EnterSanctuary(Room.arrival ? (Vector2)Room.arrival.up : Vector2.up);
+            if (Room == chapter.forest) chapter.Follow();
+            Physics2D.SyncTransforms();
+            Nearest=null;
+            if (State != GameState.Transition) To(GameState.Exploring);
+            RefreshDoors();
             if(index>0)Sound("door");
-            if(!wasVisited && index>0)Talk(Array.ConvertAll(Room.entryStory??new StoryLine[0],s=>s.ToLine(IsMage)));
+            if (Room == chapter.tavern && !wasVisited) Notify("Tavern checkpoint reached");
+            if (!wasVisited && index > 0 && !Room.Peaceful) Talk(Story.Lines(Room.entryStory, IsMage));
+        }
+        public void ClearEffects()
+        {
+            void Remove(Component effect)
+            {
+                effect.gameObject.SetActive(false);
+                Destroy(effect.gameObject);
+            }
+            foreach (var shot in Room.GetComponentsInChildren<Projectile>()) Remove(shot);
+            foreach (var ritual in Room.GetComponentsInChildren<DarkRitual>()) Remove(ritual);
+            foreach (var pulse in Room.GetComponentsInChildren<VisualPulse>()) Remove(pulse);
+            foreach (var pulse in Hero.GetComponentsInChildren<VisualPulse>()) Remove(pulse);
         }
         public void RefreshDoors(){if(Room && Room.Places!=null)foreach(var p in Room.Places)p.Refresh();}
         public void Talk(Line[] text,Action finish=null)
         {
             if(text==null || text.Length==0){finish?.Invoke();return;}
+            DialogueFrame=Time.frameCount;
             lines=text;line=0;after=finish;To(GameState.Dialogue);
         }
         public void Advance()
         {
             if(State!=GameState.Dialogue)return;
             Sound("select",.35f);
+            DialogueFrame = Time.frameCount;
             if(++line<lines.Length)return;
             var done=after;after=null;To(GameState.Exploring);done?.Invoke();
+        }
+        public void ClearNotice()
+        {
+            Notice = null;
+            NoticeUntil = 0;
         }
         public void Notify(string text){Notice=text;NoticeUntil=Time.unscaledTime+3.3f;}
         public void OpenMerchant()
@@ -148,7 +295,7 @@ namespace BorrowedKey
             if(MetMerchant){open();return;}
             MetMerchant=true;RefreshDoors();Talk(Story.Merchant,open);
         }
-        public void AskMerchant(){Talk(Story.MerchantLore,()=>To(GameState.Shop));}
+        public void AskMerchant(){if(State!=GameState.Shop || Room.doorRule!=DoorRule.Merchant)return;Talk(Story.MerchantLore,()=>To(GameState.Shop));}
         public void Shoot(Vector2 at,Vector2 direction,ShotKind kind,int damage)
         {
             if(direction.sqrMagnitude<.001f)direction=Vector2.down;
@@ -163,8 +310,24 @@ namespace BorrowedKey
         }
         public void EnemyDied(Enemy e)
         {
+            if (e.Summoner) return;
             FoesFallen++;
-            if(e.IsBoss){
+            if (e.Kind == EnemyKind.CastleNecromancer)
+            {
+                castle.CasterFell(this);
+                return;
+            }
+            if (e.Kind == EnemyKind.DarkKing)
+            {
+                foreach (var guard in Room.Enemies.ToArray()) guard.Dismiss();
+                Nearest = null;
+                ClearNotice();
+                To(GameState.Transition);
+                ClearEffects();
+                castle.Victory(this, e);
+                return;
+            }
+            if(e.Kind == EnemyKind.Necromancer){
                 BossDead=true;
                 foreach(var minion in Room.Enemies.ToArray())minion.Dismiss();
                 foreach(var p in Room.GetComponentsInChildren<Projectile>()){p.gameObject.SetActive(false);Destroy(p.gameObject);}
@@ -176,14 +339,22 @@ namespace BorrowedKey
             Notify("+"+gold+" gold"+(FoesFallen%3==0?"  •  Iron clasp":""));
             if(Room.Alive==0){RefreshDoors();Sound("key",.62f);Notify("The ward breaks. The north door is open.");}
         }
+        public void ClaimSupplies()
+        {
+            Nearest = null;
+            Hero.Bag.Add("red", 3);
+            ChestsOpened++;
+            Sound("key");
+            Notify("+3 Healing Potions");
+        }
         public void Loot(int tier)
         {
             var bag=Hero.Bag;string msg;
             switch(tier){
                 case 1:bag.AddGold(11);bag.Add("red");bag.Add("scrap");msg="11 gold, a healing potion and an iron clasp.";break;
-                case 2:bag.AddGold(13);bag.Add(IsMage?"ashstaff":"guardsword");bag.Add("blue");msg="13 gold, a spare weapon and a mana potion.";break;
+                case 2:bag.AddGold(13);bag.Add("blue");msg="13 gold and a mana potion.";break;
                 case 3:bag.AddGold(25);bag.Add("charm");bag.Add("ruby");msg="25 gold, a watchman's charm and a ruby.";break;
-                default:bag.AddGold(90);bag.Add(IsMage?"lastlight":"oath");bag.Add("heart");VaultClaimed=true;msg="90 gold, the Graveheart and "+bag.Catalog[IsMage?"lastlight":"oath"].title+".";break;
+                default:bag.AddGold(90);bag.Add("heart");VaultClaimed=true;msg="90 gold and the Graveheart.";break;
             }
             ChestsOpened++;Sound(tier==4?"victory":"coins");Notify(msg);
             Line found=new Line("Recovered",msg);
@@ -194,6 +365,9 @@ namespace BorrowedKey
         {
             get{
                 if(!Room)return "";
+                if (Room == chapter.forest) return chapter.MetKenny ? Room.objectiveDone : Room.objective;
+                if (Room == chapter.tavern) return chapter.Ready ? Room.objectiveDone : chapter.Progress;
+                if (Room.InCastle) return castle.Step(Room);
                 // Texts come from the room's Inspector fields; the door rule decides which one is shown.
                 switch(Room.doorRule){
                     case DoorRule.CellGate:return !HasKey?Room.objective:!GateOpen?Room.objectiveMiddle:Room.objectiveDone;
@@ -203,20 +377,48 @@ namespace BorrowedKey
                 }
             }
         }
-        public void Complete(){Sound("victory");To(GameState.Complete);}
         public void Defeat(){Sound("loss");To(GameState.Defeated);}
         public void Restart(bool sameClass)
         {
-            restartAs=sameClass && Hero?(HeroClass?)Hero.Stats.role:null;Time.timeScale=1;
+            pendingRetry = null;
+            if (sameClass && Hero)
+            {
+                var checkpoint = Room == chapter.tavern ? new TavernCheckpoint(this) : tavernCheckpoint;
+                pendingRetry = (Hero.Stats.role, checkpoint);
+            }
+            Time.timeScale=1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+        public void Cancel()
+        {
+            switch (State)
+            {
+                case GameState.Exploring: To(GameState.Paused); break;
+                case GameState.Inventory:
+                case GameState.Shop:
+                case GameState.Paused:
+                case GameState.ConfirmDeparture: To(GameState.Exploring); break;
+            }
         }
         void OnDestroy(){Time.timeScale=1;}
         void Update()
         {
-            if(View)View.orthographicSize=Mathf.Max(5.55f,9.78f/Mathf.Max(.4f,View.aspect));
+            if (View)
+            {
+                float height = Room && Room.InCastle ? 5.95f : 5.55f;
+                if (Room && Room.doorRule == DoorRule.Boss) height = 6.8f;
+                if (Room && Room.doorRule == DoorRule.Throne) height = 6.55f;
+                View.orthographicSize = Mathf.Max(height, 9.78f / Mathf.Max(.4f, View.aspect));
+            }
+            if(State==GameState.Transition || InputLocked)return;
             if(State==GameState.Waking){if(WakeAlpha<=0)Talk(Story.Opening(IsMage));return;}
             bool confirm=Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter);
-            if(State==GameState.Dialogue){if(confirm||Input.GetKeyDown(KeyCode.F)||Input.GetKeyDown(KeyCode.Space))Advance();return;}
+            if(State==GameState.Dialogue)
+            {
+                if (Time.frameCount != DialogueFrame && (confirm || Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.Space)))
+                    Advance();
+                return;
+            }
             if(State==GameState.Title){if(confirm)Choose();return;}
             if(State==GameState.ChooseClass){
                 if(Input.GetKeyDown(KeyCode.Alpha1))StartRun(HeroClass.Knight);
@@ -224,9 +426,8 @@ namespace BorrowedKey
                 else if(Input.GetKeyDown(KeyCode.Escape))To(GameState.Title);
                 return;
             }
-            if(State==GameState.Defeated || State==GameState.Complete){if(confirm)Restart(State==GameState.Defeated);return;}
-            if(Input.GetKeyDown(KeyCode.Escape)){
-                To(State==GameState.Exploring?GameState.Paused:GameState.Exploring);return;}
+            if(State==GameState.Defeated){if(confirm)Restart(true);return;}
+            if(Input.GetKeyDown(KeyCode.Escape)){Cancel();return;}
             if(Input.GetKeyDown(KeyCode.I) && (State==GameState.Exploring||State==GameState.Inventory)){
                 To(State==GameState.Inventory?GameState.Exploring:GameState.Inventory);return;}
             if(State!=GameState.Exploring)return;

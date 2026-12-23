@@ -29,7 +29,7 @@ namespace BorrowedKey
 
             var line = game.CurrentLine;
 
-            speakerName.text = line.speaker == "You"
+            speakerName.text = line.speaker == "You" && !game.Room.InCastle
                 ? game.Hero.Stats.role.ToString()
                 : line.speaker;
 
@@ -37,41 +37,32 @@ namespace BorrowedKey
 
             dialogueProgress.text =
                 game.LineNumber + " / " +
-                game.LineCount + "   ·   F or Enter";
+                game.LineCount + "   -   F, Enter or Space";
 
             UpdatePortrait(line.speaker);
         }
 
         private void UpdatePortrait(string speaker)
         {
-            if (speaker == "Recovered")
+            var frame = speakerPortrait.transform.parent.gameObject;
+            frame.SetActive(speaker != "Narrator");
+            if (speaker == "Narrator") return;
+
+            var portrait = game.chapter.Portrait(speaker);
+            if (!portrait)
             {
-                speakerPortrait.sprite =
-                    PixelArt.Get("Icons/gem");
-
-                speakerPortrait.rectTransform.sizeDelta =
-                    new Vector2(35f, 35f);
+                string actor = speaker == "You" ? game.Hero.Stats.actor : speaker.ToLowerInvariant();
+                portrait = speaker == "Recovered" ? PixelArt.Get("Icons/gem") : PixelArt.Get("Shell/portrait_" + actor);
             }
-            else
-            {
-                bool npc = speaker == "Merchant" ||
-                           speaker == "Necromancer";
-
-                string actor = npc
-                    ? speaker.ToLowerInvariant()
-                    : game.Hero.Stats.actor;
-
-                speakerPortrait.sprite =
-                    PixelArt.Get("Shell/portrait_" + actor);
-
-                speakerPortrait.rectTransform.sizeDelta =
-                    new Vector2(41.48f, 43.92f);
-            }
+            speakerPortrait.sprite = portrait;
+            speakerPortrait.preserveAspect = true;
         }
 
         public void ContinueDialogue()
         {
-            if (game.State == GameState.Dialogue)
+            if (game.State == GameState.Dialogue && Time.frameCount != game.DialogueFrame &&
+                !Input.GetKeyDown(KeyCode.Return) && !Input.GetKeyDown(KeyCode.KeypadEnter) &&
+                !Input.GetKeyDown(KeyCode.Space) && !Input.GetKeyDown(KeyCode.F))
             {
                 game.Advance();
             }

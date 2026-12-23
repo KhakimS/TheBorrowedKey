@@ -27,6 +27,7 @@ namespace BorrowedKey
         [Header("Quest")]
         [SerializeField] private Text roomProgressText;
         [SerializeField] private Text objectiveText;
+        [SerializeField] private Text mainQuestText;
 
         [Header("Currency")]
         [SerializeField] private Text goldText;
@@ -61,7 +62,7 @@ namespace BorrowedKey
                 return;
 
             bool exploring = game.State == GameState.Exploring;
-            bool dialogue = game.State == GameState.Dialogue;
+            bool dialogue = game.State == GameState.Dialogue && !game.chapter.Leaving && !game.castle.Won;
             inventoryButton.interactable = exploring;
             pauseButton.interactable = exploring;
             gameplayHUD.SetActive(exploring || dialogue);
@@ -137,10 +138,10 @@ namespace BorrowedKey
             if (!game.Room)
                 return;
 
-            roomProgressText.text =
-                (game.Room.index + 1) + " / " + game.rooms.Length + "  ·  " +
-                game.Room.roomName;
-
+            roomProgressText.text = game.Room.InCastle ? $"Castle {game.Room.castleStage}/3  ·  {game.Room.roomName}" :
+                game.Room.Peaceful ? game.Room.roomName :
+                $"{game.Room.DungeonStage}/{game.DungeonStages}  -  {game.Room.roomName}";
+            mainQuestText.text = game.chapter.MainQuest;
             objectiveText.text = game.Objective;
         }
         private void UpdateCurrency()
@@ -164,9 +165,7 @@ namespace BorrowedKey
             if (!showBoss)
                 return;
 
-            bossNameText.text =
-                "Necromancer  ·  Phase " +
-                (boss.SecondPhase ? "II" : "I");
+            bossNameText.text = boss.BossTitle;
 
             bossHealthBarFill.fillAmount =
                 boss.Health / (float)boss.MaxHealth;
@@ -196,8 +195,9 @@ namespace BorrowedKey
             bool mage = game.IsMage;
 
             // Basic attack icon
-            attackIcon.sprite =
-                PixelArt.Get("Icons/" + (mage ? "staff" : "blade"));
+            attackIcon.sprite = h.Bag.Weapon
+                ? PixelArt.Get("Icons/" + h.Bag.Weapon.icon)
+                : PixelArt.Get(mage ? "Effects/impact2" : "Effects/slash1");
 
             // Class skill icons
             for (int i = 0; i < 3; i++)
@@ -266,6 +266,10 @@ namespace BorrowedKey
         {
             if (Time.unscaledTime < game.NoticeUntil)
             {
+                var panel = (RectTransform)noticePanel.transform;
+                bool castle = game.Room && game.Room.InCastle;
+                panel.anchorMin = panel.anchorMax = new Vector2(.5f, castle ? 1 : 0);
+                panel.anchoredPosition = new Vector2(0, castle ? -72 : 83.5f);
                 noticeText.text = game.Notice;
             }
         }
@@ -294,7 +298,7 @@ namespace BorrowedKey
                     ? selectedSlotSprite
                     : normalSlotSprite;
 
-                if (!over)
+                if (!over || game.Nearest)
                     continue;
 
                 if (i == 0)

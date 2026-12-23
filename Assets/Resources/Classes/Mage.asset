@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   role: 1
   actor: mage
-  startingWeapon: twig
+  baseAttack: 10
   health: 88
   mana: 95
   defence: 1

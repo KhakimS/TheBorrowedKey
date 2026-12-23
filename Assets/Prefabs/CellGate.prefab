@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 5471384040037682102}
   - component: {fileID: 1852284189933470021}
   m_Layer: 8
-  m_Name: Iron gate collision
+  m_Name: Cell door collision
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -75,7 +75,7 @@ BoxCollider2D:
     adaptiveTiling: 0
   m_AutoTiling: 0
   serializedVersion: 2
-  m_Size: {x: 1.49, y: 0.19}
+  m_Size: {x: 1.06, y: 0.19}
   m_EdgeRadius: 0
 --- !u!1 &5882585361138912682
 GameObject:
@@ -126,6 +126,8 @@ MonoBehaviour:
   kind: 1
   lootTier: 0
   visual: {fileID: 3583153545832175101}
+  closedSprite: {fileID: 21300000, guid: 80ebd076d42d481ba19b8c6c85b70bf0, type: 3}
+  openSprite: {fileID: 21300000, guid: de4151cc24c54bcba9f52dab305e073c, type: 3}
   barrier: {fileID: 1852284189933470021}
 --- !u!1 &9148183911588076017
 GameObject:
@@ -153,8 +155,8 @@ Transform:
   m_GameObject: {fileID: 9148183911588076017}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.3996875, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalPosition: {x: 0, y: 0.851, z: 0}
+  m_LocalScale: {x: 2.827907, y: 2.3552, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3344520904807568591}
@@ -200,12 +202,12 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 200
-  m_Sprite: {fileID: 21300000, guid: ab7f63b59b0e7cf48acebb168c325c03, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 80ebd076d42d481ba19b8c6c85b70bf0, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.5, y: 0.859375}
+  m_Size: {x: 0.671875, y: 0.78125}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1

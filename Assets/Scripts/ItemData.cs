@@ -17,7 +17,7 @@ namespace BorrowedKey
         public Affinity affinity;
         public int power, buyPrice, sellPrice;
         public bool Fits(HeroClass hero) => affinity == Affinity.Any || (int)affinity == (int)hero + 1;
-        public string Stat => kind == ItemKind.Weapon ? "+" + power + " attack" :
+        public string Stat => kind == ItemKind.Weapon ? power + " attack" :
             kind == ItemKind.Armour ? "+" + power + " defence" :
             kind == ItemKind.Healing ? "+" + power + " health" :
             kind == ItemKind.Mana ? "+" + power + " mana" : kind == ItemKind.Quest ? "Quest item" : "Trade good";

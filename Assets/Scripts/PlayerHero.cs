@@ -11,8 +11,9 @@ namespace BorrowedKey
         public float Mana { get; private set; }
         public float[] ReadyIn { get; } = new float[3];
         public Vector2 Feet => transform.position;
-        public Vector2 Centre => Feet + Vector2.up*.44f;
-        public int Attack => Bag.Weapon ? Bag.Weapon.power : 0;
+        public Vector2 Centre => game && game.Room ? game.Room.AimPoint(Feet, .44f) : Feet + Vector2.up * .44f;
+        public int Attack => Bag.Weapon ? Bag.Weapon.power : Stats.baseAttack;
+        public int Defence => Stats.defence + (Bag.Armour ? Bag.Armour.power : 0);
         public Vector2 Facing => view.Facing;
         public System.Func<Vector2> ReadMovement { private get; set; }
         DungeonGame game; Rigidbody2D body; ActorView view;
@@ -26,24 +27,37 @@ namespace BorrowedKey
             view.StartView(data.actor,PixelArt.Ice,1.03f);
         }
         public void Warp(Vector2 to){body.velocity=Vector2.zero;body.position=to;transform.position=to;move=Vector2.zero;dash=0;immune=.55f;}
+        public void EnterSanctuary(Vector2 facing)
+        {
+            foreach (var pulse in GetComponentsInChildren<VisualPulse>())
+            {
+                pulse.gameObject.SetActive(false);
+                Destroy(pulse.gameObject);
+            }
+            block = barrierTime = 0;
+            barrier = 0;
+            dashed.Clear();
+            view.FaceIdle(facing);
+        }
         public void Halt(){move=Vector2.zero;if(body)body.velocity=Vector2.zero;}
         void Update()
         {
-            if(!game || game.State!=GameState.Exploring) return;
+            if(!game || game.State!=GameState.Exploring || game.InputLocked) return;
             float dt=Time.deltaTime;
             basic-=dt;immune-=dt;block-=dt;barrierTime-=dt;if(barrierTime<=0)barrier=0;
             for(int i=0;i<3;i++)ReadyIn[i]=Mathf.Max(0,ReadyIn[i]-dt);
-            Mana=Mathf.Min(Stats.mana,Mana+4.7f*dt);
+            if (!game.Room.Peaceful) Mana=Mathf.Min(Stats.mana,Mana+4.7f*dt);
             move=Vector2.ClampMagnitude(ReadMovement(),1);
             if(dash<=0)view.Motion(move);
             Vector2 aim=(Vector2)game.View.ScreenToWorldPoint(Input.mousePosition)-Centre;
             if(aim.sqrMagnitude<.01f)aim=view.Facing;
+            if(Input.GetKeyDown(KeyCode.H))Drink(false);
+            if(Input.GetKeyDown(KeyCode.M))Drink(true);
+            if(game.Room.Peaceful) return;
             if(Input.GetMouseButton(0) && !DungeonHud.PointerOnMenuButton())AttackBasic(aim);
             if(Input.GetKeyDown(KeyCode.Q))Ability(0,aim);
             if(Input.GetKeyDown(KeyCode.E))Ability(1,aim);
             if(Input.GetKeyDown(KeyCode.R))Ability(2,aim);
-            if(Input.GetKeyDown(KeyCode.H))Drink(false);
-            if(Input.GetKeyDown(KeyCode.M))Drink(true);
         }
         void FixedUpdate()
         {
@@ -74,7 +88,7 @@ namespace BorrowedKey
         }
         public bool AttackBasic(Vector2 dir)
         {
-            if(!game || game.State!=GameState.Exploring || basic>0 || dash>0 || !game.GateOpen)return false;
+            if(!game || game.State!=GameState.Exploring || game.InputLocked || basic>0 || dash>0 || !game.GateOpen || game.Room.Peaceful)return false;
             basic=game.IsMage?.34f:.35f;view.Look(dir);view.Play("attack",.29f);
             if(game.IsMage)game.Shoot(Centre,dir,ShotKind.Bolt,Attack);
             else Swing(dir,1.5f,Attack);
@@ -82,7 +96,7 @@ namespace BorrowedKey
         }
         public bool Ability(int slot,Vector2 aim)
         {
-            if(slot<0 || slot>2 || game.State!=GameState.Exploring || ReadyIn[slot]>0 || !game.GateOpen)return false;
+            if(slot<0 || slot>2 || game.State!=GameState.Exploring || game.InputLocked || ReadyIn[slot]>0 || !game.GateOpen || game.Room.Peaceful)return false;
             if(Mana<Stats.costs[slot]){game.Notify("You need more mana.");return false;}
             Mana-=Stats.costs[slot]; ReadyIn[slot]=Stats.cooldowns[slot]; aim=aim.sqrMagnitude>.001f?aim.normalized:Facing; view.Look(aim);
             if(game.IsMage){
@@ -102,8 +116,8 @@ namespace BorrowedKey
         }
         public void Take(int raw)
         {
-            if(immune>0 || game.State!=GameState.Exploring)return;
-            int hit=Mathf.Max(1,raw-Stats.defence-(Bag.Armour?Bag.Armour.power:0));
+            if(immune>0 || game.State!=GameState.Exploring || game.Room.Peaceful)return;
+            int hit=Mathf.Max(1,raw-Defence);
             if(block>0)hit=Mathf.Max(1,Mathf.CeilToInt(hit*.23f));
             int absorbed=Mathf.Min(hit,barrier);barrier-=absorbed;hit-=absorbed;
             immune=.34f;if(hit==0){game.Sound("guard",.6f);return;}

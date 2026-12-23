@@ -23,6 +23,7 @@ namespace BorrowedKey
 
         [Header("Buttons")]
         [SerializeField] private GameObject secondaryButton;
+        [SerializeField] private Text secondaryLabel;
 
         private void Update()
         {
@@ -30,18 +31,26 @@ namespace BorrowedKey
             
             bool paused = game.State == GameState.Paused;
             bool dead = game.State == GameState.Defeated;
-            bool won = game.State == GameState.Complete;
 
-            bool showModal = paused || dead || won;
+            bool confirming = game.State == GameState.ConfirmDeparture;
+            bool showModal = paused || dead || confirming;
 
             modal.SetActive(showModal);
 
             if (!showModal) return;
 
-            modalPanel.sprite = won ? woodPanel : stonePanel;
-            secondaryButton.SetActive(!won);
+            modalPanel.sprite = confirming ? woodPanel : stonePanel;
+            secondaryButton.SetActive(true);
 
-            if (paused)
+            secondaryLabel.text = confirming ? "Stay" : "Main menu";
+            if (confirming)
+            {
+                titleText.text = "The North Road";
+                infoTitle.text = "The Last Lantern";
+                infoDescription.text = "Leave the tavern and set out for battle?";
+                primaryLabel.text = "Leave";
+            }
+            else if (paused)
             {
                 titleText.text = "Paused";
                 infoTitle.text = game.Room.roomName;
@@ -55,25 +64,18 @@ namespace BorrowedKey
             else if (dead)
             {
                 titleText.text = "You fell in the dark";
-                infoTitle.text = "Escape from the Dungeon";
-
-                infoDescription.text =
-                    "The key is still there. Try the lock again.";
-
-                primaryLabel.text =
-                    "Retry as " + game.Hero.Stats.role;
-            }
-            else if (won)
-            {
-                titleText.text = "Dungeon escaped";
-                infoTitle.text = "Level 1 Completed";
-
-                infoDescription.text =
-                    game.FoesFallen + " foes defeated · " +
-                    game.ChestsOpened + " chests opened · " +
-                    game.Hero.Bag.Gold + " gold";
-
-                primaryLabel.text = "Play again";
+                if (game.HasTavernCheckpoint)
+                {
+                    infoTitle.text = "The Last Lantern";
+                    infoDescription.text = "Return with full health and the gear\nyou had when you left the tavern.";
+                    primaryLabel.text = "Retry at tavern";
+                }
+                else
+                {
+                    infoTitle.text = "Escape from the Dungeon";
+                    infoDescription.text = "The key is still there. Try the lock again.";
+                    primaryLabel.text = "Retry as " + game.Hero.Stats.role;
+                }
             }
         }
 
@@ -89,15 +91,16 @@ namespace BorrowedKey
                     game.Restart(true);
                     break;
 
-                case GameState.Complete:
-                    game.Restart(false);
+                case GameState.ConfirmDeparture:
+                    game.chapter.Leave();
                     break;
             }
         }
 
         public void ReturnToMainMenu()
         {
-            game.Restart(false);
+            if (game.State == GameState.ConfirmDeparture) game.To(GameState.Exploring);
+            else if (game.State == GameState.Defeated || game.State == GameState.Paused) game.Restart(false);
         }
     }
 }
