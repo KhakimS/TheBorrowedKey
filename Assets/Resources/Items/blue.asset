@@ -18,7 +18,7 @@ MonoBehaviour:
   description: Clear blue spirit distilled from moonwort.
   kind: 3
   rarity: 0
-  affinity: 0
+  affinity: 2
   power: 42
   buyPrice: 10
   sellPrice: 4
