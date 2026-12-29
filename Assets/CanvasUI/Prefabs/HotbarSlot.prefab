@@ -58,7 +58,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -67,7 +67,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
     m_FontSize: 10
     m_FontStyle: 0
     m_BestFit: 0
@@ -229,7 +229,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -238,7 +238,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
     m_FontSize: 11
     m_FontStyle: 0
     m_BestFit: 0
@@ -324,7 +324,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -333,7 +333,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
     m_FontSize: 10
     m_FontStyle: 0
     m_BestFit: 0

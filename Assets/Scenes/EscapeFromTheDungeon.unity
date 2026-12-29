@@ -358,7 +358,7 @@ RectTransform:
   m_GameObject: {fileID: 11558450}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.6, y: 2.6, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 146379674}
@@ -366,7 +366,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 84, y: -45}
-  m_SizeDelta: {x: 179, y: 30}
+  m_SizeDelta: {x: 465.4, y: 78}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &11558452
 MonoBehaviour:
@@ -380,7 +380,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -389,8 +389,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -1887,15 +1887,14 @@ MonoBehaviour:
   castleStage: 0
   halfSize: {x: 7.25, y: 3.2}
   doorRule: 0
-  lockedMessage: The guard ward holds while enemies remain.
-  objective: Clear the storehouse
+  lockedMessage: Locked! Defeat every enemy first.
+  objective: Defeat the enemies
   objectiveMiddle: 
-  objectiveDone: Search the chests, then head north
+  objectiveDone: Loot the chests, then go north
   controlsHint: 
   entryStory:
   - speaker: You
-    text: My pack had a brass clasp like that. They piled everything they took from
-      us in here.
+    text: So this is where our stolen gear ends up. Time to take some back.
     mageText: 
   southArrival: {x: 0, y: 0}
   arrival: {fileID: 0}
@@ -1956,14 +1955,18 @@ PrefabInstance:
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_Material
       value: 
-      objectReference: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+      objectReference: {fileID: 0}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_MinSize
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_FontSize
-      value: 10
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_VerticalOverflow
@@ -2071,19 +2074,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 244
+      value: 366
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 28
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -2280,7 +2283,7 @@ MonoBehaviour:
   lockedMessage: Unlock the cell gate first.
   objective: Find the brass key
   objectiveMiddle: Unlock the cell gate
-  objectiveDone: "Escape from the Dungeon \xB7 Head north"
+  objectiveDone: Go through the north door
   controlsHint: "WASD move  \xB7  F interact"
   entryStory: []
   southArrival: {x: -1.5, y: -1.55}
@@ -3002,8 +3005,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -3012,7 +3015,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &81920083
@@ -3531,7 +3534,7 @@ RectTransform:
   m_GameObject: {fileID: 93061188}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 798275036}
@@ -3539,7 +3542,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 85, y: -78}
-  m_SizeDelta: {x: 151.3, y: 31.3}
+  m_SizeDelta: {x: 173.995, y: 35.995}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &93061190
 MonoBehaviour:
@@ -3553,7 +3556,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 0.7411765, g: 0.76862746, b: 0.83137256, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -3562,8 +3565,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -3574,7 +3577,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Cast at range and spend mana to control the fight.
+  m_Text: Attack from far away. Your spells use mana, so spend it well.
 --- !u!222 &93061191
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4913,14 +4916,18 @@ PrefabInstance:
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_Material
       value: 
-      objectReference: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+      objectReference: {fileID: 0}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_MinSize
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_FontSize
-      value: 10
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_VerticalOverflow
@@ -5028,19 +5035,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 244
+      value: 366
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 28
+      value: 42
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -5226,7 +5233,7 @@ RectTransform:
   m_GameObject: {fileID: 152478240}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.45, y: 1.45, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1708451963}
@@ -5234,7 +5241,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 56, y: -13.5}
-  m_SizeDelta: {x: 40, y: 17}
+  m_SizeDelta: {x: 58, y: 24.650002}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &152478242
 MonoBehaviour:
@@ -5248,7 +5255,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -5257,8 +5264,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 16
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -5656,8 +5663,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -5666,7 +5673,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &164342387
@@ -6874,7 +6881,7 @@ RectTransform:
   m_GameObject: {fileID: 200961338}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 146379674}
@@ -6882,7 +6889,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -0.5, y: -44.5}
-  m_SizeDelta: {x: 251, y: 19}
+  m_SizeDelta: {x: 288.65, y: 21.85}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &200961340
 MonoBehaviour:
@@ -6896,7 +6903,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 0.627451, g: 0.9098039, b: 0.7176471, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -6905,8 +6912,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -8745,7 +8752,7 @@ RectTransform:
   m_GameObject: {fileID: 259550101}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1464690419}
@@ -8753,7 +8760,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.5, y: -30.5}
-  m_SizeDelta: {x: 82, y: 20}
+  m_SizeDelta: {x: 90.200005, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &259550103
 MonoBehaviour:
@@ -8782,7 +8789,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -8791,8 +8798,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -8971,8 +8978,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -8981,7 +8988,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &271798811
@@ -10530,7 +10537,7 @@ RectTransform:
   m_GameObject: {fileID: 316950541}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.5, y: 2.5, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 1253752315}
@@ -10538,7 +10545,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 4}
-  m_SizeDelta: {x: 118, y: 18}
+  m_SizeDelta: {x: 295, y: 45}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &316950543
 MonoBehaviour:
@@ -10552,7 +10559,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -10561,8 +10568,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 28
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 0
@@ -10572,7 +10579,7 @@ MonoBehaviour:
     m_RichText: 0
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
-    m_LineSpacing: 12
+    m_LineSpacing: 1
   m_Text: The Borrowed Key
 --- !u!222 &316950544
 CanvasRenderer:
@@ -10631,21 +10638,20 @@ MonoBehaviour:
   castleStage: 0
   halfSize: {x: 8.35, y: 3.85}
   doorRule: 3
-  lockedMessage: The guard ward holds while enemies remain.
+  lockedMessage: Locked! Defeat every enemy first.
   objective: Defeat the Necromancer
-  objectiveMiddle: Claim the ritual coffer
-  objectiveDone: Escape through the north stair
+  objectiveMiddle: Open the ritual chest
+  objectiveDone: Take the north stairs out
   controlsHint: 
   entryStory:
   - speaker: Necromancer
-    text: I set six wards and posted two guards. Yet here you are, smelling of rust
-      and carrying a key I buried.
+    text: Six wards. Two guards. And still you walk in here, holding a key I buried!
     mageText: 
   - speaker: You
-    text: Who else has one?
+    text: Then who dug it up?
     mageText: 
   - speaker: Necromancer
-    text: Ask me again when you're on the other side of the stone.
+    text: The dead don't need answers. Come closer, and I'll show you.
     mageText: 
   southArrival: {x: 0, y: 0}
   arrival: {fileID: 0}
@@ -10918,7 +10924,7 @@ RectTransform:
   m_GameObject: {fileID: 329624829}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 935131082}
@@ -10926,7 +10932,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.5, y: -30.5}
-  m_SizeDelta: {x: 82, y: 20}
+  m_SizeDelta: {x: 90.200005, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &329624831
 MonoBehaviour:
@@ -10955,7 +10961,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -10964,8 +10970,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -12543,23 +12549,22 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: 336b5f6704e465d40b5af05648606469, type: 3}
   lines:
   - speaker: Bram
-    text: I was on the south bank when they caught you. I saw the Necromancer put
-      his hand to your head.
+    text: I saw them catch you. The Necromancer put his hand on your head.
     mageText: 
   - speaker: You
-    text: I remember his fingers on my wrist. Then the cell.
+    text: I remember his fingers on my wrist. Then I woke up in a cell.
     mageText: 
   - speaker: Bram
-    text: He took your memories. I heard him tell the guards, 'Now even our hero
-      won't know who to fight.'
+    text: He stole your memories. He laughed and said, 'Now our hero won't know who
+      to fight!'
     mageText: 
   - speaker: You
-    text: So he left me alive on purpose.
+    text: So he kept me alive on purpose.
     mageText: 
   - speaker: Bram
-    text: He thought nobody would come looking for you. He never met Kenny.
+    text: Aye. He thought nobody would come for you. He never met Kenny.
     mageText: 
-  reminder: You knew every turn of the north road once. Take it one bend at a time.
+  reminder: You knew that north road once. Take it one bend at a time.
   marker: {fileID: 1256185768}
   body: {fileID: 222610531}
   idle:
@@ -14648,8 +14653,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -14658,7 +14663,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &427043218
@@ -14688,7 +14693,7 @@ RectTransform:
   m_GameObject: {fileID: 427043218}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.08, y: 1.08, z: 1.08}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 798669969}
@@ -14696,7 +14701,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -1}
-  m_SizeDelta: {x: 263.8889, y: 13.888888}
+  m_SizeDelta: {x: 285, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &427043220
 CanvasRenderer:
@@ -14727,8 +14732,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -14737,7 +14742,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Escape the dungeon
 --- !u!1 &427335366
@@ -15179,8 +15184,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -15189,7 +15194,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &443892589 stripped
@@ -15330,7 +15335,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -15339,8 +15344,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 11
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -15426,8 +15431,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -15436,7 +15441,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 55 G
 --- !u!1 &452739642
@@ -15608,6 +15613,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1027353867}
     m_Modifications:
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 1650767866779443859, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -15688,13 +15705,69 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4480690661490581431, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: fe2dce3f6e607d64488e4f532cded882, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Text
       value: R
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 33
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 13.200001
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7941005649412107799, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Name
@@ -17932,7 +18005,7 @@ RectTransform:
   m_GameObject: {fileID: 541073518}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 961105162}
@@ -17940,7 +18013,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.5, y: -30.5}
-  m_SizeDelta: {x: 82, y: 20}
+  m_SizeDelta: {x: 90.200005, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &541073520
 MonoBehaviour:
@@ -17969,7 +18042,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -17978,8 +18051,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -18264,8 +18337,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -18274,7 +18347,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Sell
 --- !u!222 &550234680
@@ -18712,6 +18785,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1027353867}
     m_Modifications:
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 1650767866779443859, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -18792,10 +18877,66 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4480690661490581431, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 426d22de9c1c0fe4ab8d167f4d84f60d, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 33
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 13.200001
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7941005649412107799, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Name
       value: SkillSlot1
@@ -18946,7 +19087,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -18955,8 +19096,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 11
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -20361,7 +20502,7 @@ RectTransform:
   m_GameObject: {fileID: 602939043}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.2, y: 1.2, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 372875865}
@@ -20369,7 +20510,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 11, y: -40.5}
-  m_SizeDelta: {x: 386, y: 34}
+  m_SizeDelta: {x: 463.2, y: 40.800003}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &602939045
 CanvasRenderer:
@@ -20400,8 +20541,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 16
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -20613,12 +20754,16 @@ PrefabInstance:
       value: 0.95686275
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_MinSize
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_FontSize
-      value: 10
+      value: 13
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_VerticalOverflow
@@ -20726,19 +20871,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 180
+      value: 216.00002
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 24
+      value: 28.800001
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.2
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -20997,7 +21142,7 @@ RectTransform:
   m_GameObject: {fileID: 621518539}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.75, y: 1.75, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 886139032}
@@ -21005,7 +21150,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 20}
-  m_SizeDelta: {x: 220, y: 20}
+  m_SizeDelta: {x: 385, y: 35}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &621518541
 MonoBehaviour:
@@ -21019,7 +21164,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -21028,8 +21173,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 19
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -21038,7 +21183,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Escape from the Dungeon
 --- !u!222 &621518542
@@ -21988,8 +22133,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -21998,7 +22143,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &657765350
@@ -22706,7 +22851,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b5fc4b731b19eca47ba00014f21aaaaa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  inventoryFont: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
+  inventoryFont: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
   merchantStock:
   - {fileID: 11400000, guid: 0384fee3427e393419da71500de28e48, type: 2}
   - {fileID: 11400000, guid: 6d2e0ffe030374b4f8ffb0645c81297d, type: 2}
@@ -22825,12 +22970,12 @@ MonoBehaviour:
   - {fileID: 842094383}
   dungeonQuest: Escape the dungeon
   forestQuest: Reach the tavern
-  tavernQuest: Talk to the patrons and set out for battle
+  tavernQuest: Find out who you were
   northQuest: Set out for battle
-  countLabel: Patrons spoken to
+  countLabel: People talked to
   thought:
     speaker: You
-    text: I don't remember the bridge. But I know why I stayed.
+    text: I still don't remember the bridge. But now I know why I stayed.
     mageText: 
   curtain: {fileID: 551226693}
   fadeSeconds: 0.42
@@ -25843,7 +25988,7 @@ RectTransform:
   m_GameObject: {fileID: 757940687}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.35, y: 1.35, z: 1.35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 223035385}
@@ -25851,7 +25996,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 27}
-  m_SizeDelta: {x: 154.07407, y: 14.074074}
+  m_SizeDelta: {x: 208, y: 19}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &757940689
 CanvasRenderer:
@@ -25882,8 +26027,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 18
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -25892,7 +26037,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &762168236
@@ -26127,7 +26272,7 @@ RectTransform:
   m_GameObject: {fileID: 773277954}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 874566148}
@@ -26135,7 +26280,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0.5}
-  m_SizeDelta: {x: 302, y: 16}
+  m_SizeDelta: {x: 347.3, y: 18.4}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &773277956
 MonoBehaviour:
@@ -26149,7 +26294,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -26158,8 +26303,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -26516,7 +26661,7 @@ RectTransform:
   m_GameObject: {fileID: 790874857}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.3, y: 1.3, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 886139032}
@@ -26524,7 +26669,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 220, y: 40}
+  m_SizeDelta: {x: 286, y: 52}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &790874859
 MonoBehaviour:
@@ -26538,7 +26683,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -26547,8 +26692,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 14
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -26559,12 +26704,10 @@ MonoBehaviour:
     m_HorizontalOverflow: 1
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: 'Someone slipped a key through
+  m_Text: 'Someone threw a key into your cell.
 
-    the bars. The guards haven''t
-
-    noticed
-    yet.'
+    The guards haven''t noticed.
+    Yet!'
 --- !u!222 &790874860
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -27754,7 +27897,7 @@ RectTransform:
   m_GameObject: {fileID: 818076800}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1825240048}
@@ -27762,7 +27905,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 108.5, y: -8}
-  m_SizeDelta: {x: 203, y: 12}
+  m_SizeDelta: {x: 233.45, y: 13.799999}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &818076802
 MonoBehaviour:
@@ -27776,7 +27919,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 0.8901961, g: 0.6156863, b: 0.9607843, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -27785,8 +27928,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -28085,8 +28228,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -28095,7 +28238,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &827296537
@@ -28576,26 +28719,25 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: 88c3b20c45f57bf40854472e19c82769, type: 3}
   lines:
   - speaker: Elin
-    text: Look at this sketch. See the crack in the Dark King's crown?
+    text: Look at my sketch! See the crack in the Dark King's crown?
     mageText: 
   - speaker: You
-    text: Right above his left eye. How did I know that?
+    text: Right above his left eye. Wait, how do I know that?
     mageText: 
   - speaker: Elin
-    text: I watched a hundred arrows turn to ash against his ward. Then you struck
-      him, and the crown cracked.
+    text: Because you made it! A hundred arrows burned up on his ward. Your strike
+      got through.
     mageText: 
   - speaker: Elin
-    text: You're the only one who can break that ward. You're the only one who can
-      defeat the Dark King.
+    text: Only you can break that ward. So only you can beat him!
     mageText: 
   - speaker: You
-    text: Where will I find him?
+    text: Where do I find him?
     mageText: 
   - speaker: Elin
-    text: His army is moving north. Take the road behind the inn.
+    text: His army is marching north. Take the road behind the inn.
     mageText: 
-  reminder: The crack is still there. Aim for it.
+  reminder: Remember the crack in his crown. Aim for it!
   marker: {fileID: 408416424}
   body: {fileID: 1950040665}
   idle:
@@ -28832,8 +28974,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -28842,7 +28984,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &851029749
@@ -30433,7 +30575,7 @@ RectTransform:
   m_GameObject: {fileID: 889649916}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 146379674}
@@ -30441,7 +30583,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 85, y: -78}
-  m_SizeDelta: {x: 151.3, y: 31.3}
+  m_SizeDelta: {x: 173.995, y: 35.995}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &889649918
 MonoBehaviour:
@@ -30455,7 +30597,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 0.7411765, g: 0.76862746, b: 0.83137256, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -30464,8 +30606,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -30476,7 +30618,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 1
     m_LineSpacing: 1
-  m_Text: Get close with a sword and use your shield to hold the line.
+  m_Text: Fight up close. Block with your shield, then hit back hard.
 --- !u!222 &889649919
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -33951,7 +34093,7 @@ RectTransform:
   m_GameObject: {fileID: 1000313719}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1187132029}
@@ -33959,7 +34101,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 3}
-  m_SizeDelta: {x: 122.666664, y: 16.666666}
+  m_SizeDelta: {x: 184, y: 25}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1000313721
 MonoBehaviour:
@@ -33982,8 +34124,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 20
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -33992,7 +34134,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Innkeeper
 --- !u!222 &1000313722
@@ -34316,8 +34458,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -34326,7 +34468,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Prev
 --- !u!222 &1013179609
@@ -34832,7 +34974,7 @@ RectTransform:
   m_GameObject: {fileID: 1029990318}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 88620171}
@@ -34840,7 +34982,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.5, y: -30.5}
-  m_SizeDelta: {x: 82, y: 20}
+  m_SizeDelta: {x: 90.200005, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1029990320
 MonoBehaviour:
@@ -34869,7 +35011,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -34878,8 +35020,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -35429,8 +35571,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -35439,7 +35581,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Quest Description
 --- !u!222 &1048660135
@@ -35524,8 +35666,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 11
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -35534,7 +35676,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: or press Enter
 --- !u!222 &1063340137
@@ -37497,7 +37639,7 @@ RectTransform:
   m_GameObject: {fileID: 1110779003}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 335514037}
@@ -37505,7 +37647,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 105, y: -9.5}
-  m_SizeDelta: {x: 105, y: 11}
+  m_SizeDelta: {x: 120.75, y: 12.65}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1110779005
 MonoBehaviour:
@@ -37528,8 +37670,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -37706,8 +37848,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -37716,7 +37858,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1001 &1126559928
@@ -37741,7 +37883,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5173707012320374553, guid: 2d4365bfee281234493a81c381fa42e5, type: 3}
       propertyPath: objectiveDone
-      value: Push on into the goblin den
+      value: Go north to the goblin den
       objectReference: {fileID: 0}
     - target: {fileID: 8480873403633799504, guid: 2d4365bfee281234493a81c381fa42e5, type: 3}
       propertyPath: m_LocalPosition.x
@@ -40961,7 +41103,7 @@ RectTransform:
   m_GameObject: {fileID: 1218467035}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.35, y: 1.35, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 372875865}
@@ -40969,7 +41111,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 11, y: -10.5}
-  m_SizeDelta: {x: 340, y: 15}
+  m_SizeDelta: {x: 459, y: 20.25}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!222 &1218467037
 CanvasRenderer:
@@ -40991,7 +41133,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -41000,8 +41142,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 14
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -41649,8 +41791,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -41659,7 +41801,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1240185056
@@ -41795,7 +41937,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.96862745, b: 0.8627451, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -41804,12 +41946,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 11
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 8
-    m_MaxSize: 11
+    m_MaxSize: 12
     m_Alignment: 5
     m_AlignByGeometry: 0
     m_RichText: 1
@@ -41891,8 +42033,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -41901,7 +42043,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Stormplate
 --- !u!1 &1242054300
@@ -42304,9 +42446,9 @@ MonoBehaviour:
   halfSize: {x: 22, y: 3.26}
   doorRule: 4
   lockedMessage: 
-  objective: Speak to Kenny
+  objective: Talk to Kenny
   objectiveMiddle: 
-  objectiveDone: Follow the path to The Last Lantern
+  objectiveDone: Follow the path to the tavern
   controlsHint: I inventory   -   Esc pause
   entryStory: []
   southArrival: {x: 0, y: 0}
@@ -43160,8 +43302,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -43170,7 +43312,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Buy
 --- !u!222 &1260271364
@@ -43189,6 +43331,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1027353867}
     m_Modifications:
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 1650767866779443859, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -43269,10 +43423,38 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4480690661490581431, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: d9e28358293005840ae26673b127349a, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 6750436760120968381, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -43280,6 +43462,34 @@ PrefabInstance:
     - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Text
       value: H
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 33
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 13.200001
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7941005649412107799, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Name
@@ -43859,7 +44069,7 @@ RectTransform:
   m_GameObject: {fileID: 1276772909}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1201830541}
@@ -43867,7 +44077,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: -10}
-  m_SizeDelta: {x: 250, y: 34}
+  m_SizeDelta: {x: 287.5, y: 39.1}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1276772911
 CanvasRenderer:
@@ -43898,8 +44108,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -44178,12 +44388,16 @@ PrefabInstance:
       value: 0.95686275
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_MinSize
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_FontSize
-      value: 10
+      value: 17
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_VerticalOverflow
@@ -44291,19 +44505,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 210
+      value: 325.5
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 29
+      value: 44.949997
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.55
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.55
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -44887,7 +45101,7 @@ RectTransform:
   m_GameObject: {fileID: 1322060433}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.5, y: 1.5, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1201830541}
@@ -44895,7 +45109,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 20}
-  m_SizeDelta: {x: 284, y: 20}
+  m_SizeDelta: {x: 426, y: 30}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1322060435
 CanvasRenderer:
@@ -44926,8 +45140,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 17
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -45802,7 +46016,7 @@ RectTransform:
   m_GameObject: {fileID: 1357046610}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 146379674}
@@ -45810,7 +46024,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 85, y: -18}
-  m_SizeDelta: {x: 177, y: 20}
+  m_SizeDelta: {x: 203.55, y: 23}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1357046612
 MonoBehaviour:
@@ -45824,7 +46038,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -45833,8 +46047,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -46997,7 +47211,7 @@ RectTransform:
   m_GameObject: {fileID: 1394526036}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.2, y: 2.2, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 402633718}
@@ -47005,7 +47219,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 3}
-  m_SizeDelta: {x: 344, y: 43}
+  m_SizeDelta: {x: 756.8, y: 94.6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1394526038
 MonoBehaviour:
@@ -47034,7 +47248,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -47043,8 +47257,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 25
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -47587,8 +47801,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -47597,7 +47811,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1421595258
@@ -47712,7 +47926,7 @@ RectTransform:
   m_GameObject: {fileID: 1422362963}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 180058273}
@@ -47720,7 +47934,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.5, y: -30.5}
-  m_SizeDelta: {x: 82, y: 20}
+  m_SizeDelta: {x: 90.200005, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1422362965
 MonoBehaviour:
@@ -47749,7 +47963,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -47758,8 +47972,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -49049,8 +49263,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -49059,7 +49273,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Close
 --- !u!222 &1466654195
@@ -49258,8 +49472,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -49268,7 +49482,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Ask about the key
 --- !u!222 &1478756740
@@ -50396,6 +50610,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1027353867}
     m_Modifications:
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 1650767866779443859, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -50476,13 +50702,69 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4480690661490581431, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: c87a119d679f4334a876f29683f02e53, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Text
       value: E
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 33
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 13.200001
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7941005649412107799, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Name
@@ -52148,17 +52430,16 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: 9c8ea0517055ba042bbad7bbfd79feba, type: 3}
   lines:
   - speaker: Innkeeper
-    text: You've already paid for your supper.
+    text: Sit, eat! Your supper is already paid for.
     mageText: 
   - speaker: You
-    text: I have?
+    text: It is? Who paid?
     mageText: 
   - speaker: Innkeeper
-    text: My boy was on the last cart out of Greyford. That settles supper.
+    text: You did. My boy was on the last cart out of Greyford.
     mageText: 
   - speaker: Innkeeper
-    text: The smith left a few weapons here. Have a look before you take the north
-      road.
+    text: The smith left some fine weapons here. Take a look before you head north.
     mageText: 
   reminder: 
   marker: {fileID: 0}
@@ -52727,17 +53008,17 @@ MonoBehaviour:
   castleStage: 0
   halfSize: {x: 6.95, y: 3.32}
   doorRule: 0
-  lockedMessage: The guard ward holds while enemies remain.
-  objective: Break the crypt ward
+  lockedMessage: Locked! Defeat every enemy first.
+  objective: Defeat the enemies
   objectiveMiddle: 
-  objectiveDone: Search the crypt, then head north
+  objectiveDone: Search the crypt, then go north
   controlsHint: 
   entryStory:
   - speaker: You
-    text: Fresh scratches by the western tomb. Something heavy has been dragged across
-      the floor.
-    mageText: The dust shifts against the draught. There's a hollow behind the western
-      tomb.
+    text: Fresh scratches by the western tomb. Someone dragged something heavy. I
+      should look there.
+    mageText: I feel a cold draught by the western tomb. There's a hidden space behind
+      it.
   southArrival: {x: 0, y: 0}
   arrival: {fileID: 0}
 --- !u!4 &1564420325
@@ -53896,6 +54177,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1206042383}
     m_Modifications:
+    - target: {fileID: 387526197925008271, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 50
+      objectReference: {fileID: 0}
+    - target: {fileID: 387526197925008271, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 16.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 387526197925008271, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 387526197925008271, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1251015931236415640, guid: f94525e263016de40af253cc517f27b2, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -53903,6 +54200,30 @@ PrefabInstance:
     - target: {fileID: 1251015931236415640, guid: f94525e263016de40af253cc517f27b2, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1993937683772554515, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 1993937683772554515, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 14
+      objectReference: {fileID: 0}
+    - target: {fileID: 4830190670259550294, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 4830190670259550294, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 16.25
+      objectReference: {fileID: 0}
+    - target: {fileID: 4830190670259550294, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4830190670259550294, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6765638580092868598, guid: f94525e263016de40af253cc517f27b2, type: 3}
       propertyPath: m_Pivot.x
@@ -53999,6 +54320,14 @@ PrefabInstance:
     - target: {fileID: 8048990028079222579, guid: f94525e263016de40af253cc517f27b2, type: 3}
       propertyPath: m_AnchorMin.x
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8057050904741731320, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 8057050904741731320, guid: f94525e263016de40af253cc517f27b2, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 14
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -54219,50 +54548,48 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: a1bdcd660b691fe4296f83573d6b5580, type: 3}
   lines:
   - speaker: Narrator
-    text: You made it out of the dungeon. Beyond the last stone step, the forest
-      smells of rain.
+    text: You made it out! Cool air, tall trees and the smell of rain.
     mageText: 
   - speaker: You
-    text: Those wet footprints end here.
+    text: Wet footprints. They stop right here.
     mageText: 
   - speaker: Kenny
-    text: Easy. Did the brass key fit?
+    text: Easy, it's only me! So, did the brass key work?
     mageText: 
   - speaker: You
-    text: Three teeth. Black thread. You threw it through the bars?
+    text: The one with the black thread? You threw it into my cell?
     mageText: 
   - speaker: Kenny
-    text: I did. The Necromancer buried it with the old jailer. Took me half the
-      night to dig it up.
+    text: Yep! The Necromancer buried it with the old jailer. I dug half the night.
+      My back still hurts.
     mageText: 
   - speaker: You
-    text: He said he cut the thread himself.
+    text: But he said he cut that thread.
     mageText: 
   - speaker: Kenny
-    text: He did. Turn the key over. See where I tied it back together?
+    text: He did. I tied it back together. See? That terrible knot is mine.
     mageText: 
   - speaker: You
-    text: You know me, then. Why can't I remember you?
+    text: You talk like you know me. Why can't I remember you?
     mageText: 
   - speaker: Kenny
-    text: It's me. Kenny. We held the bridge at Greyford together.
+    text: It's me, Kenny! We fought side by side at Greyford Bridge.
     mageText: 
   - speaker: Kenny
-    text: The Dark King's army grows stronger every day. Three peaceful towns fell
-      this week.
+    text: The Dark King gets stronger every day. His army took three towns this week.
     mageText: 
   - speaker: Kenny
-    text: You held the bridge until the last cart got across. That's when his soldiers
-      took you.
+    text: You held that bridge until the last cart got across. Then his soldiers
+      grabbed you.
     mageText: 
   - speaker: You
-    text: A hand on my wrist. A stone floor. That's all I remember.
+    text: All I remember is a hand on my wrist and a cold stone floor.
     mageText: 
   - speaker: Kenny
-    text: Some of the people you saved are at the Last Lantern. Follow the path.
-      Look for the light.
+    text: Some people you saved are at the Last Lantern. Follow the path and look
+      for the light!
     mageText: 
-  reminder: Follow the path to the lantern. The people from Greyford are inside.
+  reminder: Just follow the path to the lantern. Your friends from Greyford are inside!
   marker: {fileID: 0}
   body: {fileID: 111614660}
   idle:
@@ -54470,7 +54797,7 @@ RectTransform:
   m_GameObject: {fileID: 1607927498}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 798275036}
@@ -54478,7 +54805,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: -0.5, y: -44.5}
-  m_SizeDelta: {x: 251, y: 19}
+  m_SizeDelta: {x: 288.65, y: 21.85}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1607927500
 MonoBehaviour:
@@ -54492,7 +54819,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 0.5254902, g: 0.8039216, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -54501,8 +54828,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -55203,8 +55530,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -55213,7 +55540,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Next
 --- !u!222 &1633343569
@@ -55232,6 +55559,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1027353867}
     m_Modifications:
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 1650767866779443859, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -55312,9 +55651,65 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Text
       value: LMB
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 33
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 13.200001
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7941005649412107799, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Name
@@ -56545,15 +56940,15 @@ MonoBehaviour:
   castleStage: 0
   halfSize: {x: 6, y: 2.93}
   doorRule: 2
-  lockedMessage: Speak to the Merchant before you go.
-  objective: Speak to the Merchant
+  lockedMessage: Talk to the Merchant first.
+  objective: Talk to the Merchant
   objectiveMiddle: 
-  objectiveDone: Prepare, then enter the sanctum
+  objectiveDone: Stock up, then face the Necromancer
   controlsHint: 
   entryStory:
   - speaker: Merchant
-    text: Hands where I can see them. Ah. Still flesh, then. Come to the counter
-      before you open that door.
+    text: Hands where I can see them! Oh, you're alive? Lovely. Come and shop before
+      you open that door.
     mageText: 
   southArrival: {x: 0, y: 0}
   arrival: {fileID: 0}
@@ -56736,8 +57131,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -56746,7 +57141,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1679210811
@@ -57787,8 +58182,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -57797,7 +58192,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1708451962
@@ -58512,10 +58907,10 @@ MonoBehaviour:
   castleStage: 0
   halfSize: {x: 8.65, y: 2.94}
   doorRule: 5
-  lockedMessage: Talk to the remaining patrons first.
-  objective: Talk to the patrons
+  lockedMessage: Talk to everyone here first.
+  objective: Talk to everyone in the tavern
   objectiveMiddle: 
-  objectiveDone: Leave by the north door
+  objectiveDone: Leave through the north door
   controlsHint: I inventory   -   Esc pause
   entryStory: []
   southArrival: {x: 0, y: 0}
@@ -59025,7 +59420,7 @@ RectTransform:
   m_GameObject: {fileID: 1749166764}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.35, y: 2.35, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 659662419}
@@ -59033,7 +59428,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 3}
-  m_SizeDelta: {x: 350, y: 49}
+  m_SizeDelta: {x: 822.49994, y: 115.149994}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1749166766
 MonoBehaviour:
@@ -59070,7 +59465,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -59079,8 +59474,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 26
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -59123,7 +59518,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.96862745, b: 0.8627451, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -59132,8 +59527,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 11
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -59871,7 +60266,7 @@ RectTransform:
   m_GameObject: {fileID: 1759923448}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1, y: 1.1, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 746923863}
@@ -59879,7 +60274,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.5, y: -30.5}
-  m_SizeDelta: {x: 82, y: 20}
+  m_SizeDelta: {x: 90.200005, y: 22}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1759923450
 MonoBehaviour:
@@ -59908,7 +60303,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -59917,8 +60312,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -60323,8 +60718,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -60333,7 +60728,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1766007572
@@ -60654,8 +61049,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -60664,7 +61059,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: "Both classes  \xB7  +6 DEF"
 --- !u!1 &1785544264
@@ -60901,8 +61296,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -60911,7 +61306,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: Buy
 --- !u!1 &1793464855
@@ -61109,7 +61504,7 @@ RectTransform:
   m_GameObject: {fileID: 1800353186}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.15, y: 1.15, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 798275036}
@@ -61117,7 +61512,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 85, y: -18}
-  m_SizeDelta: {x: 177, y: 20}
+  m_SizeDelta: {x: 203.55, y: 23}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1800353188
 MonoBehaviour:
@@ -61131,7 +61526,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.8117647, b: 0.35686275, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -61140,8 +61535,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -62140,6 +62535,18 @@ PrefabInstance:
       propertyPath: m_Text
       value: Continue
       objectReference: {fileID: 0}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_VerticalOverflow
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1930222562379355266, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -62238,19 +62645,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 86
+      value: 116.1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 23
+      value: 31.050001
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.35
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.35
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_AnchoredPosition.x
@@ -62920,15 +63327,14 @@ MonoBehaviour:
   castleStage: 0
   halfSize: {x: 6.85, y: 3.12}
   doorRule: 0
-  lockedMessage: The guard ward holds while enemies remain.
+  lockedMessage: Locked! Defeat every enemy first.
   objective: Defeat the guards
   objectiveMiddle: 
-  objectiveDone: Explore beyond the guard post
+  objectiveDone: Go through the north door
   controlsHint: "Mouse to aim  \xB7  LMB attack  \xB7  Q / E / R skills"
   entryStory:
   - speaker: You
-    text: The archer is watching the far door. If I move first, I can get inside
-      its line of fire.
+    text: That archer is watching the wrong door. If I rush in now, I can hit first.
     mageText: 
   southArrival: {x: 0, y: 0}
   arrival: {fileID: 0}
@@ -63302,8 +63708,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -63312,7 +63718,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1849246419
@@ -63923,7 +64329,7 @@ RectTransform:
   m_GameObject: {fileID: 1861554365}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.6, y: 2.6, z: 1}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 798275036}
@@ -63931,7 +64337,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 84, y: -45}
-  m_SizeDelta: {x: 179, y: 30}
+  m_SizeDelta: {x: 465.4, y: 78}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1861554367
 MonoBehaviour:
@@ -63945,7 +64351,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.95686275, b: 0.84705883, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -63954,8 +64360,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 10
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 29
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 1
@@ -64441,24 +64847,25 @@ MonoBehaviour:
   portrait: {fileID: 21300000, guid: bb64fcb10026d3e44a8eaf7069fdfd7d, type: 3}
   lines:
   - speaker: Mara
-    text: You used to buy two loaves from me every morning. One for you, one for
-      that stray dog.
+    text: You bought two loaves from me every morning! One for you, one for that
+      scruffy dog.
     mageText: 
   - speaker: You
-    text: Did the dog get out?
+    text: Did the dog make it out?
     mageText: 
   - speaker: Mara
-    text: He rode here on the flour sacks. My bakery's gone, though. The King's men
-      took the whole square.
+    text: He rode here on my flour sacks like a little prince! But the King's men
+      took my bakery.
     mageText: 
   - speaker: You
-    text: I wish I could remember your shop.
+    text: I'm sorry. I wish I could remember your shop.
     mageText: 
   - speaker: Mara
-    text: You got my children across that bridge. I'll remember enough for both of
-      us.
+    text: You got my children across that bridge, dear. I'll remember enough for
+      both of us.
     mageText: 
-  reminder: If you hear scratching under the table, that's your old friend.
+  reminder: Hear that scratching under the table? That's your old friend, begging
+    for bread.
   marker: {fileID: 570963158}
   body: {fileID: 313672583}
   idle:
@@ -65715,8 +66122,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -65725,7 +66132,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1926427513
@@ -66646,7 +67053,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
     m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
@@ -66656,7 +67063,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1945490895 stripped
@@ -67607,7 +68014,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 0.59607846, g: 0.89411765, b: 0.7647059, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -67616,8 +68023,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 11
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -68068,7 +68475,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  m_Material: {fileID: 2100000, guid: 6b722cb0325c4b44e96ce500c4c7ce32, type: 2}
+  m_Material: {fileID: 0}
   m_Color: {r: 0.5254902, g: 0.8039216, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
@@ -68077,8 +68484,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 11
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 12
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -68239,8 +68646,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -68249,7 +68656,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &1987771039
@@ -70855,8 +71262,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -70865,7 +71272,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &2055323183
@@ -71263,8 +71670,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_FontData:
-    m_Font: {fileID: 12800000, guid: 51b1fd19f703e5f4196c154902398d6f, type: 2}
-    m_FontSize: 12
+    m_Font: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    m_FontSize: 13
     m_FontStyle: 0
     m_BestFit: 0
     m_MinSize: 10
@@ -71273,7 +71680,7 @@ MonoBehaviour:
     m_AlignByGeometry: 0
     m_RichText: 1
     m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
+    m_VerticalOverflow: 1
     m_LineSpacing: 1
   m_Text: 
 --- !u!1 &2063797806
@@ -75573,14 +75980,14 @@ MonoBehaviour:
   castleStage: 1
   halfSize: {x: 8.55, y: 2.96}
   doorRule: 6
-  lockedMessage: The room is sealed.
+  lockedMessage: This door is sealed.
   objective: Enter the Hall of Bones
   objectiveMiddle: 
   objectiveDone: Enter the Hall of Bones
   controlsHint: 
   entryStory:
   - speaker: You
-    text: I finally made it to the castle. I'm ready to face the Dark King.
+    text: The Dark King's castle. I made it. No turning back now.
     mageText: 
   southArrival: {x: 0, y: 0}
   arrival: {fileID: 18000000000068}
@@ -88200,7 +88607,7 @@ MonoBehaviour:
   castleStage: 2
   halfSize: {x: 8.55, y: 2.96}
   doorRule: 7
-  lockedMessage: Defeat both Necromancers to break the ward.
+  lockedMessage: Defeat both Necromancers to open this door.
   objective: Necromancers defeated
   objectiveMiddle: 
   objectiveDone: Enter the Throne Room
@@ -100356,17 +100763,17 @@ MonoBehaviour:
   castleStage: 3
   halfSize: {x: 8.55, y: 2.96}
   doorRule: 8
-  lockedMessage: The room is sealed.
-  objective: Break the crown
+  lockedMessage: This door is sealed.
+  objective: Break his crown
   objectiveMiddle: 
   objectiveDone: 
   controlsHint: 
   entryStory:
   - speaker: Dark King
-    text: Do you even remember the people you fought for at Greyford?
+    text: You again! Do you even remember the people you fought for at Greyford?
     mageText: 
   - speaker: You
-    text: I met them again.
+    text: I met them again. They're why I'm here.
     mageText: 
   southArrival: {x: 0, y: 0}
   arrival: {fileID: 18000000000987}
@@ -109555,19 +109962,19 @@ MonoBehaviour:
   daylight: {fileID: 18000000001308}
   epilogue:
   - speaker: Narrator
-    text: The crown split above the Dark King's left eye. With his fall, the world
-      was free of the forces of darkness.
+    text: The crown split above his left eye. The Dark King fell, and light came
+      back to the world.
     mageText: 
   - speaker: Narrator
-    text: Every memory the Necromancer had stolen came back to you.
+    text: All at once, your stolen memories came home.
     mageText: 
   - speaker: Narrator
-    text: You heard Kenny shouting over the rain. You felt the boards of Greyford
-      Bridge shake as the last cart rolled to safety.
+    text: Kenny shouting in the rain. Greyford Bridge shaking. The last cart rolling
+      to safety.
     mageText: 
   - speaker: Narrator
-    text: That evening, a dog crawled out from under a table at the Last Lantern.
-      This time, you remembered his name.
+    text: That night, a scruffy dog crawled out from under a tavern table. This time,
+      you remembered his name.
     mageText: 
   findKing: Find the Dark King
   breakWard: Break the ward
@@ -109614,6 +110021,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1027353867}
     m_Modifications:
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 1400378075387271977, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
     - target: {fileID: 1650767866779443859, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -109694,10 +110113,38 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 49.399998
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2001935381873328945, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4480690661490581431, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Sprite
       value: 
       objectReference: {fileID: 21300000, guid: 712f258798dc99f4aa5aec19aeb9eff2, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 5752123165641107019, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 14
+      objectReference: {fileID: 0}
     - target: {fileID: 6750436760120968381, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_IsActive
       value: 1
@@ -109705,6 +110152,34 @@ PrefabInstance:
     - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Text
       value: M
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_Material
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 7148855156665378927, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_FontData.m_FontSize
+      value: 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 33
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 13.200001
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7406996161152777207, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7941005649412107799, guid: 66e40922ea1aeb74ca68f74dd01ca640, type: 3}
       propertyPath: m_Name
@@ -109932,12 +110407,20 @@ PrefabInstance:
       value: 0.95686275
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_Font
+      value: 
+      objectReference: {fileID: 12800000, guid: 73ed0bb2e173bad4fbe18b9981de9be0, type: 3}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_MinSize
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_FontData.m_FontSize
-      value: 10
+      value: 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 728997012969885568, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
+      propertyPath: m_FontData.m_VerticalOverflow
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1930222562379355266, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_Pivot.x
@@ -110037,19 +110520,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.x
-      value: 190
+      value: 313.5
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 26
+      value: 42.899998
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.65
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.65
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2471395062765633519, guid: 4f6d6b266c7761a48a1aadbecd004ac0, type: 3}
       propertyPath: m_AnchoredPosition.x

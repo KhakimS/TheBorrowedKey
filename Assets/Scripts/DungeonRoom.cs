@@ -46,7 +46,7 @@ namespace BorrowedKey
         [Header("Door")]
         public DoorRule doorRule = DoorRule.ClearEnemies;
         [Tooltip("Shown when the player tries the north door too early.")]
-        public string lockedMessage = "The guard ward holds while enemies remain.";
+        public string lockedMessage = "Locked! Defeat every enemy first.";
 
         [Header("Objective (top of the screen)")]
         [Tooltip("Before the door opens. Cell: before the key. Boss: while the boss lives.")]
