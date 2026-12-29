@@ -337,7 +337,7 @@ namespace BorrowedKey
             int gold=e.Kind==EnemyKind.Archer?7:e.Kind==EnemyKind.Orc?12:e.Kind==EnemyKind.Goblin?4:5;Hero.Bag.AddGold(gold);
             if(FoesFallen%3==0)Hero.Bag.Add("scrap");
             Notify("+"+gold+" gold"+(FoesFallen%3==0?"  •  Iron clasp":""));
-            if(Room.Alive==0){RefreshDoors();Sound("key",.62f);Notify("The ward breaks. The north door is open.");}
+            if(Room.Alive==0){RefreshDoors();Sound("key",.62f);Notify("All clear! The north door is open.");}
         }
         public void ClaimSupplies()
         {
@@ -351,10 +351,10 @@ namespace BorrowedKey
         {
             var bag=Hero.Bag;string msg;
             switch(tier){
-                case 1:bag.AddGold(11);bag.Add("red");bag.Add("scrap");msg="11 gold, a healing potion and an iron clasp.";break;
-                case 2:bag.AddGold(13);bag.Add("blue");msg="13 gold and a mana potion.";break;
-                case 3:bag.AddGold(25);bag.Add("charm");bag.Add("ruby");msg="25 gold, a watchman's charm and a ruby.";break;
-                default:bag.AddGold(90);bag.Add("heart");VaultClaimed=true;msg="90 gold and the Graveheart.";break;
+                case 1:bag.AddGold(11);bag.Add("red");bag.Add("scrap");msg="You found 11 gold, a healing potion and an iron clasp.";break;
+                case 2:bag.AddGold(13);bag.Add("blue");msg="You found 13 gold and a mana potion.";break;
+                case 3:bag.AddGold(25);bag.Add("charm");bag.Add("ruby");msg="You found 25 gold, a watchman's charm and a ruby.";break;
+                default:bag.AddGold(90);bag.Add("heart");VaultClaimed=true;msg="You found 90 gold and the Graveheart, a dark crystal!";break;
             }
             ChestsOpened++;Sound(tier==4?"victory":"coins");Notify(msg);
             Line found=new Line("Recovered",msg);

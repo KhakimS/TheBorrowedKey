@@ -47,7 +47,7 @@ namespace BorrowedKey
             {
                 titleText.text = "The North Road";
                 infoTitle.text = "The Last Lantern";
-                infoDescription.text = "Leave the tavern and set out for battle?";
+                infoDescription.text = "Ready to leave the tavern and fight?";
                 primaryLabel.text = "Leave";
             }
             else if (paused)
@@ -63,17 +63,17 @@ namespace BorrowedKey
             }
             else if (dead)
             {
-                titleText.text = "You fell in the dark";
+                titleText.text = "You were defeated";
                 if (game.HasTavernCheckpoint)
                 {
                     infoTitle.text = "The Last Lantern";
-                    infoDescription.text = "Return with full health and the gear\nyou had when you left the tavern.";
+                    infoDescription.text = "Wake up at the tavern with full health\nand the gear you left with.";
                     primaryLabel.text = "Retry at tavern";
                 }
                 else
                 {
                     infoTitle.text = "Escape from the Dungeon";
-                    infoDescription.text = "The key is still there. Try the lock again.";
+                    infoDescription.text = "Don't give up! The key is still in your cell.";
                     primaryLabel.text = "Retry as " + game.Hero.Stats.role;
                 }
             }

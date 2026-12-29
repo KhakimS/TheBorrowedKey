@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 namespace BorrowedKey
@@ -35,19 +34,19 @@ namespace BorrowedKey
     {
         readonly DungeonUiTheme theme;
         readonly Texture2D pointer, crosshair;
-        readonly Texture fontAtlas;
-        readonly Dictionary<char, CharacterInfo> characters = new Dictionary<char, CharacterInfo>();
+        const float BasePixels = 12.6f, SmallestFit = .7f;
+        readonly GUIStyle textStyle = new GUIStyle();
+        readonly GUIContent content = new GUIContent();
         readonly Dictionary<string,DungeonUiTheme.Region> regions = new Dictionary<string,DungeonUiTheme.Region>();
         readonly Dictionary<(string,int,int),Texture2D> surfaces = new Dictionary<(string,int,int),Texture2D>();
         readonly Color32[] pixels;
-        readonly List<string> lines = new List<string>();
-        readonly StringBuilder buffer = new StringBuilder();
 
         public FantasyGui(DungeonUiTheme theme, Font font)
         {
-            // Use the same 11-pixel bitmap font and spacing as the Canvas.
-            fontAtlas = font.material.mainTexture;
-            foreach (var glyph in font.characterInfo) characters[(char)glyph.index] = glyph;
+            // The same .ttf font as the Canvas. Size 1 is 12.6 pixels at 640 x 360.
+            textStyle.font = font;
+            textStyle.normal.textColor = Color.white;
+            textStyle.clipping = TextClipping.Overflow;
             this.theme=theme;
             foreach (var region in theme.regions) regions.Add(region.name,region);
             pixels=theme.atlas.GetPixels32();
@@ -137,70 +136,56 @@ namespace BorrowedKey
                 Mathf.Max(1,Mathf.RoundToInt(dest.height))),ScaleMode.StretchToFill,true);
         }
 
-        CharacterInfo Glyph(char c) => characters.TryGetValue(c, out var glyph) ? glyph : characters['?'];
-        int Advance(char c) => Glyph(c).advance;
+        // OnGUI draws at 640 x 360 and scales up. Text is drawn at the real screen size so it stays sharp.
+        static float ScreenScale => Mathf.Max(.01f, GUI.matrix.m00);
 
-        public float Width(string text,float size)
+        static int FontPixels(float size, float scale) => Mathf.Max(1, Mathf.RoundToInt(size * BasePixels * scale));
+
+        public float Width(string text, float size)
         {
-            int width=0;
-            foreach(char c in text) width+=Advance(c);
-            return width*size;
+            float scale = ScreenScale;
+            textStyle.wordWrap = false;
+            textStyle.fontSize = FontPixels(size, scale);
+            content.text = text;
+            return textStyle.CalcSize(content).x / scale;
         }
 
-        void Wrap(string text,float width,float size,bool wrap)
+        bool Fits(Rect area, bool wrap)
         {
-            lines.Clear();
-            foreach(string paragraph in text.Split('\n'))
-            {
-                if(!wrap){lines.Add(paragraph);continue;}
-                buffer.Clear();
-                float current=0;
-                foreach(string word in paragraph.Split(new[]{' '},StringSplitOptions.RemoveEmptyEntries))
-                {
-                    float w=Width(word,size);
-                    if(buffer.Length>0 && current+3*size+w>width)
-                    {lines.Add(buffer.ToString());buffer.Clear();current=0;}
-                    if(buffer.Length>0){buffer.Append(' ');current+=3*size;}
-                    buffer.Append(word);current+=w;
-                }
-                lines.Add(buffer.ToString());
-            }
-        }
-
-        void Line(float x,float y,string value,float size,Color tint)
-        {
-            GUI.color=tint;
-            foreach(char c in value)
-            {
-                var glyph = Glyph(c);
-                if (glyph.glyphWidth > 0)
-                {
-                    var min = glyph.uvBottomLeft;
-                    var max = glyph.uvTopRight;
-                    var uv = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
-                    var dest = new Rect(x, y, glyph.glyphWidth * size, glyph.glyphHeight * size);
-                    GUI.DrawTextureWithTexCoords(dest, fontAtlas, uv, true);
-                }
-                x += glyph.advance * size;
-            }
+            if (!wrap) return textStyle.CalcSize(content).x <= area.width + 1;
+            return textStyle.CalcHeight(content, area.width) <= area.height + 1;
         }
 
         public void Text(Rect area,string value,float size,Color tint,TextAnchor anchor=TextAnchor.MiddleLeft,
                          bool wrap=false,bool shadow=false)
         {
             if(Event.current.type!=EventType.Repaint || string.IsNullOrEmpty(value))return;
-            Wrap(value,area.width,size,wrap);
-            int column=(int)anchor%3,row=(int)anchor/3;
-            float lineHeight=12*size,blockHeight=lines.Count*lineHeight-size;
-            float y=area.y+(area.height-blockHeight)*row*.5f;
-            var old=GUI.color;
-            foreach(string line in lines)
+            var oldMatrix = GUI.matrix;
+            var oldColor = GUI.color;
+            float scale = ScreenScale;
+            var screen = new Rect(oldMatrix.m03 + area.x * scale, oldMatrix.m13 + area.y * scale,
+                area.width * scale, area.height * scale);
+
+            content.text = value;
+            textStyle.alignment = anchor;
+            textStyle.wordWrap = wrap;
+            int pixelsHigh = FontPixels(size, scale);
+            int smallest = Mathf.Max(1, Mathf.FloorToInt(pixelsHigh * SmallestFit));
+            textStyle.fontSize = pixelsHigh;
+            // Shrink long text a little instead of letting it leave its box.
+            while (pixelsHigh > smallest && !Fits(screen, wrap)) textStyle.fontSize = --pixelsHigh;
+
+            GUI.matrix = Matrix4x4.identity;
+            if (shadow)
             {
-                float x=area.x+(area.width-Width(line,size))*column*.5f;
-                if(shadow)Line(x+Mathf.Max(1,size*.55f),y+Mathf.Max(1,size*.55f),line,size,new Color(.10f,.06f,.09f,.92f));
-                Line(x,y,line,size,tint);y+=lineHeight;
+                float offset = Mathf.Max(1, size * .55f) * scale;
+                GUI.color = new Color(.10f, .06f, .09f, .92f);
+                textStyle.Draw(new Rect(screen.x + offset, screen.y + offset, screen.width, screen.height), content, false, false, false, false);
             }
-            GUI.color=old;
+            GUI.color = tint;
+            textStyle.Draw(screen, content, false, false, false, false);
+            GUI.color = oldColor;
+            GUI.matrix = oldMatrix;
         }
 
         public void CursorFor(bool playing)

@@ -67,18 +67,18 @@ namespace BorrowedKey
                 case UseKind.Patron: return "Talk to " + speaker.displayName;
                 case UseKind.Innkeeper: return game.chapter.MetInnkeeper ? "Trade with the Innkeeper" : "Talk to the Innkeeper";
                 case UseKind.InnDoor: return "Enter The Last Lantern";
-                case UseKind.NorthRoad: return game.chapter.Ready ? "Set out for battle" : "Inspect the north door";
+                case UseKind.NorthRoad: return game.chapter.Ready ? "Set out for battle" : "Check the north door";
                 case UseKind.Key: return "Take the brass key";
-                case UseKind.CellGate: return game.HasKey?"Unlock the cell":"Inspect the cell lock";
+                case UseKind.CellGate: return game.HasKey?"Unlock the cell":"Check the cell lock";
                 case UseKind.Forward:
                     if (game.CanAdvance && game.Room.InCastle) return game.Room.objectiveDone;
-                    return game.CanAdvance?"Enter the next room":"Inspect the sealed door";
-                case UseKind.Return: return game.Room.Alive>0 ? "Inspect the sealed stair" :
+                    return game.CanAdvance?"Enter the next room":"Check the locked door";
+                case UseKind.Return: return game.Room.Alive>0 ? "Check the locked stairs" :
                     game.Room.InCastle ? "Return to the Entrance Hall" : "Return to the previous room";
-                case UseKind.Merchant: return "Speak to the Merchant";
+                case UseKind.Merchant: return "Talk to the Merchant";
                 case UseKind.HiddenChest: return "Search the loose stone";
-                case UseKind.Escape: return game.BossDead?"Take the stairs outside":"Inspect the ward";
-                default: return Used?"Inspect empty chest":kind==UseKind.Vault?"Open the ritual coffer":"Open the chest";
+                case UseKind.Escape: return game.BossDead?"Take the stairs out":"Check the locked stairs";
+                default: return Used?"Check the empty chest":kind==UseKind.Vault?"Open the ritual chest":"Open the chest";
             }}
         }
         public void Use()
@@ -88,7 +88,7 @@ namespace BorrowedKey
                 case UseKind.Key:
                     Used=true; game.HasKey=true; game.Hero.Bag.Add("key"); game.Sound("key"); Refresh(); game.Talk(Story.Key); break;
                 case UseKind.CellGate:
-                    if(!game.HasKey){game.Notify("The iron lock has three narrow teeth.");return;}
+                    if(!game.HasKey){game.Notify("It's locked. Find the key first.");return;}
                     Used = true;
                     game.GateOpen = true;
                     if (barrier) barrier.enabled = false;
@@ -103,12 +103,12 @@ namespace BorrowedKey
                     if(!game.CanAdvance){game.Notify(game.Room.lockedMessage);return;}
                     game.EnterRoom(game.Room.index+1,true); break;
                 case UseKind.Return:
-                    if(game.Room.Alive>0){game.Notify("The ward has sealed both doors.");return;}
+                    if(game.Room.Alive>0){game.Notify("Locked! Defeat every enemy first.");return;}
                     game.EnterRoom(game.Room.index-1,false); break;
                 case UseKind.Merchant: game.OpenMerchant(); break;
                 case UseKind.Escape:
-                    if(!game.BossDead){game.Notify("The Necromancer's ward binds these steps.");return;}
-                    if(!game.VaultClaimed){game.Notify("The ritual coffer is open. Claim what he took first.");return;}
+                    if(!game.BossDead){game.Notify("Locked! Defeat the Necromancer first.");return;}
+                    if(!game.VaultClaimed){game.Notify("Open the ritual chest before you go.");return;}
                     game.chapter.Travel(game.chapter.forest); break;
                 case UseKind.Kenny:
                 case UseKind.Patron:

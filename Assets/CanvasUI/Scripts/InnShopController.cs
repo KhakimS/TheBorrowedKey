@@ -112,7 +112,7 @@ namespace BorrowedKey
             previous.gameObject.SetActive(paging);
             next.gameObject.SetActive(paging);
             page.text = paging ? $"{Offset / rows.Length + 1} / {(items.Length + rows.Length - 1) / rows.Length}" :
-                selling ? "Equipped items keep one copy" : "Equip gear in your inventory (I)";
+                selling ? "You can't sell gear you're using" : "Equip gear in your inventory (I)";
             for (int i = 0; i < rows.Length; i++)
             {
                 var row = rows[i];
@@ -143,7 +143,7 @@ namespace BorrowedKey
             description.text = chosen.description;
             string blocked = "";
             if (selling && !Bag.CanSell(chosen))
-                blocked = Bag.Equipped(chosen) ? "Equipped - keep one copy" : "Cannot sell this item";
+                blocked = Bag.Equipped(chosen) ? "You're using this" : "You can't sell this";
             else if (!selling && !chosen.Fits(Bag.Hero)) blocked = chosen.affinity + " only";
             else if (!selling && Bag.Gold < chosen.buyPrice) blocked = $"Need {chosen.buyPrice - Bag.Gold} more gold";
             if (!selling && message.Length == 0 && chosen.kind == ItemKind.Healing)

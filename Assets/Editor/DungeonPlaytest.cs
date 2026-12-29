@@ -377,7 +377,7 @@ namespace BorrowedKey.Editor
             chapterStep = "entrance";
             Check(game.Room == c.entrance && game.Room.Peaceful && game.Room.Alive == 0 && game.Room.Places.Length == 1 &&
                 game.State == GameState.Dialogue && game.LineCount == 1 && game.CurrentLine.speaker == "You" &&
-                game.CurrentLine.text == "I finally made it to the castle. I'm ready to face the Dark King.", "Single arrival");
+                game.CurrentLine.text == "The Dark King's castle. I made it. No turning back now.", "Single arrival");
             yield return 0;
             Snap(prefix+"castle-1");
             yield return 0;
@@ -488,7 +488,7 @@ namespace BorrowedKey.Editor
                 king.GetComponent<ActorView>().size > 1.52f && king.King.approachSpeed > 1.8f && king.King.chargeSpeed > 10 &&
                 king.King.recovery < 1.2f && king.King.bridgeRecovery < 1.3f && king.King.fanRecovery < 1.5f &&
                 !game.CanAdvance && game.State == GameState.Dialogue && game.LineCount == 2 && game.CurrentLine.speaker == "Dark King" &&
-                game.CurrentLine.text == "Do you even remember the people you fought for at Greyford?", "Throne exchange");
+                game.CurrentLine.text == "You again! Do you even remember the people you fought for at Greyford?", "Throne exchange");
             var guards = game.Room.Enemies.Where(e => e.IsOrc).OrderBy(e => e.transform.position.x).ToArray();
             Check(game.Room.Alive == 3 && guards.Length == 2 &&
                 guards[0].transform.position.x < king.transform.position.x && guards[1].transform.position.x > king.transform.position.x,
@@ -498,7 +498,7 @@ namespace BorrowedKey.Editor
             Snap(prefix+"castle-3");
             yield return 0;
             game.Advance();
-            Check(game.CurrentLine.speaker == "You" && game.CurrentLine.text == "I met them again.", "Hero reply");
+            Check(game.CurrentLine.speaker == "You" && game.CurrentLine.text == "I met them again. They're why I'm here.", "Hero reply");
             yield return 0;
             game.Advance();
             foreach (int f in Battle(prefix, king, ui)) yield return f;
@@ -839,12 +839,12 @@ namespace BorrowedKey.Editor
                 }
                 if(room.doorRule==DoorRule.Merchant)Check(game.CanAdvance==game.MetMerchant && room.Alive==0,"Safe shop and audience gate");
                 if(room.doorRule==DoorRule.Boss){Check(!game.BossDead && !room.Places.First(p=>p.kind==UseKind.Vault).Available,"Boss reward is gated");Check(room.DungeonStage==6 && game.DungeonStages==6,"Sanctum is 6/6");
-                    CheckStairs("The Necromancer's ward binds these steps.");Snap("06-sanctum");}
+                    CheckStairs("Locked! Defeat the Necromancer first.");Snap("06-sanctum");}
             }
             if(room.Alive>0){Fight();return;}
             if(room.doorRule==DoorRule.Boss && game.BossDead && !checkedCoffer)
             {
-                CheckStairs("The ritual coffer is open. Claim what he took first.");
+                CheckStairs("Open the ritual chest before you go.");
                 checkedCoffer=true;
             }
             if(hero.Health<hero.Stats.health*.75f && hero.Bag.Count("red")>1)hero.Drink(false);

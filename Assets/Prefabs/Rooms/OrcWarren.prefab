@@ -880,23 +880,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   roomName: Orc Warren
+  subRoom: 0
+  castleStage: 0
   halfSize: {x: 7.25, y: 3.2}
   doorRule: 0
-  lockedMessage: The guard ward holds while enemies remain.
-  objective: Drive out the orcs
+  lockedMessage: Locked! Defeat every enemy first.
+  objective: Defeat the orcs
   objectiveMiddle: 
-  objectiveDone: Find the Merchant's chamber
+  objectiveDone: Find the Merchant
   controlsHint: 
   entryStory:
   - speaker: You
-    text: Straw, gnawed bones, a cookfire still warm. Orcs. So that's what dragged
-      the tomb slab.
+    text: Gnawed bones and a warm cookfire. Orcs! So that's who moved the tomb slab.
     mageText: 
   - speaker: You
-    text: They swing wide and slow. Wait for the axe to drop, then step in.
-    mageText: They swing wide and slow. Keep my distance and let the frost do the
-      work.
+    text: Big axes, slow swings. Let them miss, then hit back.
+    mageText: Big axes, slow swings. I'll keep my distance and freeze them.
   southArrival: {x: 0, y: 0}
+  arrival: {fileID: 0}
 --- !u!1 &4571853045907498124
 GameObject:
   m_ObjectHideFlags: 0
