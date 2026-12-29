@@ -52,7 +52,9 @@ namespace BorrowedKey
             if (!portrait)
             {
                 string actor = speaker == "You" ? game.Hero.Stats.actor : speaker.ToLowerInvariant();
-                portrait = speaker == "Recovered" ? PixelArt.Get("Icons/gem") : PixelArt.Get("Shell/portrait_" + actor);
+                portrait = speaker == "Recovered"
+    ? PixelArt.Get(game.CurrentLine.text.Contains("Graveheart") ? "Icons/shard" : "Icons/gem")
+    : PixelArt.Get("Shell/portrait_" + actor);
             }
             speakerPortrait.sprite = portrait;
             speakerPortrait.preserveAspect = true;
