@@ -15,7 +15,7 @@ namespace BorrowedKey
                       : "Ugh, cold stone. They took my good sword. And my wrist still hurts where that skeleton tied me up."),
             Self("Wait. A brass key on the floor! Someone threw it through the bars and ran.") };
         public static Line[] Key => new[]{Self("Black thread, tied around the key. And it's still warm. Whoever left it can't be far.")};
-        public static Line[] Gate(bool mage) => new[]{Self(mage ? "It's open! There are potions by the door, but no staff. Good thing I can still cast bolts." : "It's open! Two healing potions, but no sword. Fists it is, then.")};
+        public static Line[] Gate(bool mage) => new[]{Self("It's open! Two healing potions. Fortunately, there is a shelf with weapons here.")};
         // Room entry dialogue is no longer here: each room has its own "Entry Story" in the Inspector.
         public static Line[] Merchant => new[]{Seller("Welcome, welcome! Sell me your junk, then buy something sharp. I love a happy customer."),
             Seller("The Necromancer is next door. If the floor under you turns violet, move! Don't stand there admiring it.")};
