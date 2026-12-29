@@ -34,21 +34,25 @@ namespace BorrowedKey
             if(delta.sqrMagnitude==0)return;
             var wall=Physics2D.CircleCast(at,.07f,direction,delta.magnitude,1<<8);
             float limit=wall.collider?wall.distance/delta.magnitude:1;
-            Enemy hit=null; bool playerHit=false;
+            Enemy hit=null; PlayerHero struck=null;
             if(kind==ShotKind.Bolt || kind==ShotKind.Fireball){
                 foreach(var e in room.Enemies){
                     float t=Along(at,delta,e.Centre,out float d);
                     if(t<=limit && d<(e.IsBoss?.72f:.43f)){limit=t;hit=e;}
                 }
             }else{
-                float t=Along(at,delta,game.Hero.Centre,out float d);
-                if(t<=limit && d<.38f){limit=t;playerHit=true;}
+                // Enemy shots hit whichever standing hero they reach first (co-op has two).
+                foreach(var hero in game.Heroes){
+                    if(hero.Down)continue;
+                    float t=Along(at,delta,hero.Centre,out float d);
+                    if(t<=limit && d<.38f){limit=t;struck=hero;}
+                }
             }
             Vector2 pos=at+delta*limit;transform.position=pos;
-            if(hit || playerHit || wall.collider || remaining<=0){
+            if(hit || struck || wall.collider || remaining<=0){
                 if(kind==ShotKind.Fireball){game.Area(pos,1.32f,damage,0);VisualPulse.Show(room.transform,pos,"flame",Color.white,new Vector2(1.65f,1.65f),.32f,272,true,5);}
                 else if(hit)hit.Take(damage);
-                if(playerHit)game.Hero.Take(damage);
+                if(struck)struck.Take(damage);
                 Destroy(gameObject);
             }
         }

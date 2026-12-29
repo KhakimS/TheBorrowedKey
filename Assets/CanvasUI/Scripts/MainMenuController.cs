@@ -56,6 +56,12 @@ namespace BorrowedKey
             game.StartRun(HeroClass.Mage);
         }
 
+        // Local co-op: Player 1 Knight (WASD), Player 2 Mage (arrow keys). Hook a button's On Click to this.
+        public void ChooseCoop()
+        {
+            game.StartCoop();
+        }
+
         private void UpdateCharacterSelectionUI()
         {
             foreach (ClassData data in game.classes)

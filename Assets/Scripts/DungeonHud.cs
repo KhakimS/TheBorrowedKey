@@ -55,11 +55,16 @@ namespace BorrowedKey
         {
             bool aim=game.State==GameState.Exploring && !game.Room.Peaceful && !PointerOnMenuButton();
             if(!cursorSet || aim!=aimCursor){ui.CursorFor(aim);cursorSet=true;aimCursor=aim;}
-            if(game.State!=previous && game.State==GameState.Inventory)
+            bool changed=game.State!=previous;
+            if(changed && game.State==GameState.Inventory)
             {
                 category=0;firstRow=0;selected=null;
             }
+            if(changed && game.Coop && (game.State==GameState.Inventory||game.State==GameState.Shop))
+                ResetSides(game.State==GameState.Shop);
             previous=game.State;
+            // Skip the frame the screen opened, so the key that opened it does not also pick an item.
+            if(!changed)CoopInput();
         }
 
         static Rect R(float x,float y,float w,float h)=>new Rect(x,y,w,h);
@@ -148,7 +153,8 @@ namespace BorrowedKey
                     case GameState.ChooseClass: break;
                     case GameState.Waking: Shade(game.WakeAlpha);break;
                     case GameState.Dialogue:break;
-                    case GameState.Inventory: Bag();break;
+                    case GameState.Inventory: if(game.Coop)CoopScreen(false);else Bag();break;
+                    case GameState.Shop: if(game.Coop)CoopScreen(true);break;
                     case GameState.Paused:
                     case GameState.Defeated:
                         break;
@@ -275,7 +281,7 @@ namespace BorrowedKey
         {
             var line=game.CurrentLine;
             bool npc=line.speaker=="Merchant"||line.speaker=="Necromancer";
-            string actor=npc?line.speaker.ToLowerInvariant():game.Hero.Stats.actor;
+            string actor=npc?line.speaker.ToLowerInvariant():game.Speaker.Stats.actor;
             ui.Box(R(21,244,598,110),"panel_dialog");
             if(line.speaker=="Recovered")
             {
@@ -284,7 +290,7 @@ namespace BorrowedKey
             }
             else Portrait(R(38,267,61,61),actor);
             ui.Box(R(109,254,492,66),"tooltip");
-            Text(R(120,257,469,15),line.speaker=="You"?game.Hero.Stats.role.ToString():line.speaker,1.35f,Gold);
+            Text(R(120,257,469,15),line.speaker=="You"?game.SpeakerName:line.speaker,1.35f,Gold);
             Text(R(120,274,468,41),line.text,1.32f,Cream,Left,true);
             Text(R(114,325,294,18),game.LineNumber+" / "+game.LineCount+"   ·   F or Enter",1.05f,Cream,Left,false,true);
             if(Button(R(491,321,104,23),"Continue",true,"icon_play"))game.Advance();
@@ -401,6 +407,208 @@ namespace BorrowedKey
             if(!Button(R(30,304,172,25),caption,enabled))return;
             if(potion)h.Drink(item.kind==ItemKind.Mana);
             else if(bag.Equip(item)){game.Notify("Equipped "+item.title);game.Sound("guard");}
+        }
+
+        // ---------- Local co-op: inventory and shop on a split screen (Player 1 left, Player 2 right) ----------
+        // Each player moves their own cursor with their movement keys and confirms with their interact key.
+        sealed class Side { public int pick, first; public bool selling; public string note = ""; public float noteUntil; }
+        readonly Side[] sides = { new Side(), new Side() };
+        const int Columns = 5, GridRows = 2, ShopRows = 4;
+
+        PlayerHero SideHero(int i) => i == 0 ? game.Hero : game.Partner;
+
+        void ResetSides(bool shop)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                var s = sides[i]; var h = SideHero(i);
+                s.selling = false; s.first = 0; s.note = ""; s.noteUntil = 0;
+                s.pick = shop && h ? Mathf.Max(0, Array.FindIndex(Stock, it => it.Fits(h.Bag.Hero))) : 0;
+            }
+        }
+
+        ItemData[] SideItems(PlayerHero h, Side s, bool shop)
+        {
+            if (shop && !s.selling) return Stock;
+            var bag = h.Bag;
+            return bag.Counts.Keys.Select(id => bag.Catalog[id]).OrderBy(it => it.kind).ThenBy(it => it.title).ToArray();
+        }
+
+        static bool IsPotion(ItemData item) => item.kind == ItemKind.Healing || item.kind == ItemKind.Mana;
+
+        // Why this player cannot use / buy / sell the item right now ("" = they can).
+        string Blocked(PlayerHero h, Side s, ItemData item, bool shop)
+        {
+            var bag = h.Bag;
+            if (shop)
+            {
+                if (s.selling) return bag.CanSell(item) ? "" : bag.Equipped(item) ? "You're using this" : "You can't sell this";
+                if (!item.Fits(bag.Hero)) return item.affinity + " only";
+                return bag.Gold < item.buyPrice ? $"Need {item.buyPrice - bag.Gold} more gold" : "";
+            }
+            if (bag.Equipped(item)) return "Equipped";
+            if (item.kind == ItemKind.Treasure) return "Trade good: sell it at a shop";
+            if (item.kind == ItemKind.Quest) return "Quest item";
+            if (item.kind == ItemKind.Mana && !h.IsMage) return "Mage only";
+            if (!item.Fits(bag.Hero)) return item.affinity + " only";
+            return "";
+        }
+
+        string Verb(Side s, ItemData item, bool shop) =>
+            shop ? (s.selling ? "sell for " + item.sellPrice + " G" : "buy for " + item.buyPrice + " G")
+                 : IsPotion(item) ? "drink" : "equip";
+
+        void Note(Side s, string text) { s.note = text; s.noteUntil = Time.unscaledTime + 2.2f; }
+
+        void CoopInput()
+        {
+            if (!game.Coop) return;
+            bool shop = game.State == GameState.Shop;
+            if (!shop && game.State != GameState.Inventory) return;
+            for (int i = 0; i < 2; i++)
+            {
+                var h = SideHero(i); var s = sides[i];
+                if (!h || h.Keys == null) continue;
+                var k = h.Keys;
+                if (shop && (Input.GetKeyDown(k.left) || Input.GetKeyDown(k.right)))
+                {
+                    s.selling = !s.selling; s.first = 0;
+                    s.pick = s.selling ? 0 : Mathf.Max(0, Array.FindIndex(Stock, it => it.Fits(h.Bag.Hero)));
+                    game.Sound("select", .4f);
+                    continue;
+                }
+                var items = SideItems(h, s, shop);
+                int step = shop ? 1 : Columns, move = 0;
+                if (Input.GetKeyDown(k.up)) move -= step;
+                if (Input.GetKeyDown(k.down)) move += step;
+                if (!shop && Input.GetKeyDown(k.left)) move -= 1;
+                if (!shop && Input.GetKeyDown(k.right)) move += 1;
+                if (move != 0 && items.Length > 0)
+                {
+                    s.pick = Mathf.Clamp(s.pick + move, 0, items.Length - 1);
+                    game.Sound("select", .4f);
+                }
+                if (Input.GetKeyDown(k.interact) && items.Length > 0)
+                    Act(h, s, items[Mathf.Clamp(s.pick, 0, items.Length - 1)], shop);
+            }
+        }
+
+        void Act(PlayerHero h, Side s, ItemData item, bool shop)
+        {
+            string why = Blocked(h, s, item, shop);
+            if (why.Length > 0) { Note(s, why); return; }
+            var bag = h.Bag;
+            if (shop)
+            {
+                bool ok = s.selling ? bag.Sell(item) : Stock.Contains(item) && bag.Buy(item);
+                if (!ok) return;
+                game.Sound("coins");
+                Note(s, (s.selling ? "Sold " : "Bought ") + item.title);
+                return;
+            }
+            if (IsPotion(item)) { h.Drink(item.kind == ItemKind.Mana); Note(s, game.Notice); return; }
+            if (bag.Equip(item)) { Note(s, "Equipped " + item.title); game.Sound("guard"); }
+        }
+
+        void FitText(Rect r, string text, float size, Color color, TextAnchor align = Left, bool shadow = false) =>
+            Text(r, text, Mathf.Min(size, r.width / Mathf.Max(1f, ui.Width(text, 1))), color, align, false, shadow);
+
+        void CoopScreen(bool shop)
+        {
+            Shade(.88f);
+            string title = !shop ? "Inventory" : game.chapter.InTavern ? "Innkeeper" : "Merchant";
+            Ribbon(R(194, 2, 252, 38), title, 2f);
+            Text(R(470, 12, 160, 16), shop ? "Esc  leave" : "I / Esc  close", 1.05f, Ash, Right, false, true);
+            for (int i = 0; i < 2; i++) CoopSide(i, shop);
+        }
+
+        void CoopSide(int index, bool shop)
+        {
+            var h = SideHero(index); var s = sides[index];
+            if (!h || h.Keys == null) return;
+            var bag = h.Bag; var k = h.Keys;
+            float x = index * 320;
+            ui.Box(R(x + 6, 42, 308, 314), h.IsMage ? "panel_stone" : "panel_wood");
+
+            // Who this side belongs to
+            ui.Box(R(x + 16, 52, 288, 46), "tooltip");
+            Portrait(R(x + 21, 56, 37, 37), h.Stats.actor);
+            Text(R(x + 64, 55, 150, 17), (index == 0 ? "P1  " : "P2  ") + h.Stats.role, 1.4f, Gold);
+            ItemIcon(R(x + 64, 77, 13, 13), "coin");
+            Text(R(x + 81, 75, 80, 16), bag.Gold + " gold", 1.15f, Cream);
+            Text(R(x + 160, 75, 138, 16), h.Attack + " ATK  ·  " + h.Defence + " DEF", 1.1f, Ash, Right);
+
+            var items = SideItems(h, s, shop);
+            s.pick = Mathf.Clamp(s.pick, 0, Mathf.Max(0, items.Length - 1));
+            var chosen = items.Length > 0 ? items[s.pick] : null;
+            float detailTop;
+            if (shop)
+            {
+                Tab(R(x + 16, 103, 140, 20), "Buy", !s.selling);
+                Tab(R(x + 164, 103, 140, 20), "Sell", s.selling);
+                s.first = Mathf.Clamp(s.first, s.pick - ShopRows + 1, s.pick);
+                s.first = Mathf.Clamp(s.first, 0, Mathf.Max(0, items.Length - ShopRows));
+                for (int r = 0; r < ShopRows; r++)
+                {
+                    int n = s.first + r; if (n >= items.Length) break;
+                    var item = items[n]; float y = 128 + r * 22;
+                    bool active = n == s.pick;
+                    if (active) Fill(R(x + 16, y, 288, 21), new Color(1, .81f, .36f, .22f));
+                    ItemIcon(R(x + 20, y + 2, 17, 17), item.icon);
+                    string name = item.title + (s.selling && bag.Count(item.id) > 1 ? " x" + bag.Count(item.id) : "");
+                    bool usable = Blocked(h, s, item, true).Length == 0;
+                    FitText(R(x + 42, y + 1, 196, 19), name, 1.15f, active ? Gold : usable ? Cream : Ash);
+                    Text(R(x + 238, y + 1, 60, 19), (s.selling ? item.sellPrice : item.buyPrice) + " G", 1.1f, usable ? Gold : Ash, Right);
+                }
+                if (s.first > 0) ui.Image(R(x + 293, 117, 11, 11), "scroll_arrow_up");
+                if (s.first + ShopRows < items.Length) ui.Image(R(x + 293, 215, 11, 11), "scroll_arrow_down");
+                detailTop = 220;
+            }
+            else
+            {
+                int row = s.pick / Columns;
+                s.first = Mathf.Clamp(s.first, row - GridRows + 1, row);
+                s.first = Mathf.Max(0, s.first);
+                for (int i = 0; i < Columns * GridRows; i++)
+                {
+                    int n = s.first * Columns + i;
+                    Rect r = R(x + 24 + i % Columns * 55, 104 + i / Columns * 55, 48, 48);
+                    ItemData item = n < items.Length ? items[n] : null;
+                    bool active = item && n == s.pick;
+                    ui.Image(r, active ? "slot_selected" : item ? SlotArt(item) : "slot_normal");
+                    if (!item) continue;
+                    ItemIcon(R(r.x + 7, r.y + 7, 34, 34), item.icon);
+                    if (bag.Count(item.id) > 1) Text(R(r.x + 3, r.yMax - 13, r.width - 6, 11), "x" + bag.Count(item.id), 1, Gold, Right, false, true);
+                    if (bag.Equipped(item)) Text(R(r.x + 4, r.y + 3, 20, 10), "E", 1, Mint, Left, false, true);
+                }
+                if (s.first > 0) ui.Image(R(x + 293, 104, 11, 11), "scroll_arrow_up");
+                if ((s.first + GridRows) * Columns < items.Length) ui.Image(R(x + 293, 196, 11, 11), "scroll_arrow_down");
+                detailTop = 214;
+            }
+
+            // The selected item
+            ui.Box(R(x + 16, detailTop, 288, 318 - detailTop), "tooltip");
+            if (!chosen)
+            {
+                Text(R(x + 24, detailTop + 8, 272, 80), shop && s.selling ? "Nothing to sell." : "Your bag is empty.", 1.2f, Cream, Center, true);
+            }
+            else
+            {
+                FitText(R(x + 24, detailTop + 4, 272, 16), chosen.title, 1.3f, RarityColor(chosen.rarity));
+                string info = chosen.rarity + "  ·  " + chosen.Stat + (shop ? "" : "  ·  owned " + bag.Count(chosen.id));
+                FitText(R(x + 24, detailTop + 21, 272, 13), info, 1.05f, Ash);
+                Text(R(x + 24, detailTop + 35, 272, 46), chosen.description, 1.02f, Cream, Left, true);
+                string blocked = Blocked(h, s, chosen, shop);
+                string line = Time.unscaledTime < s.noteUntil ? s.note : blocked.Length > 0 ? blocked
+                    : "[" + HeroKeys.Name(k.interact) + "] " + Verb(s, chosen, shop);
+                FitText(R(x + 24, 318 - 18, 272, 15), line, 1.1f, blocked.Length > 0 && Time.unscaledTime >= s.noteUntil ? Ash : Gold, Center);
+            }
+
+            // How to drive this side
+            string help = shop
+                ? k.MoveName + "  choose / switch Buy-Sell  ·  " + HeroKeys.Name(k.interact) + "  confirm"
+                : k.MoveName + "  choose  ·  " + HeroKeys.Name(k.interact) + "  use";
+            FitText(R(x + 16, 326, 288, 20), help, 1.1f, Cream, Center, true);
         }
     }
 }

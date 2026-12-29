@@ -37,13 +37,17 @@ namespace BorrowedKey
         {
             if (!game || !game.Hero || !game.GateOpen) return;
 
-            // Reveal the player when walking behind the new, taller masonry.
-            Vector2 feet = game.Hero.Feet;
+            // Reveal the players when walking behind the new, taller masonry.
             foreach (var wall in walls)
             {
                 Bounds bounds = wall.bounds;
-                bool behind = feet.y > bounds.min.y && feet.y < bounds.max.y &&
-                    Mathf.Abs(feet.x - bounds.center.x) < bounds.extents.x + .32f;
+                bool behind = false;
+                foreach (var hero in game.Heroes)
+                {
+                    Vector2 feet = hero.Feet;
+                    behind |= feet.y > bounds.min.y && feet.y < bounds.max.y &&
+                        Mathf.Abs(feet.x - bounds.center.x) < bounds.extents.x + .32f;
+                }
                 Color tint = wall.color;
                 tint.a = Mathf.MoveTowards(tint.a, behind ? .38f : 1, 8 * Time.deltaTime);
                 wall.color = tint;

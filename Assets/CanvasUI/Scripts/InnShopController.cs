@@ -31,7 +31,8 @@ namespace BorrowedKey
         int selected;
         Inventory Bag => game.Hero.Bag;
         int Offset => selected / rows.Length * rows.Length;
-        bool Open => game.State == GameState.Shop;
+        // Co-op uses the split-screen shop in DungeonHud instead (P1 left, P2 right).
+        bool Open => game.State == GameState.Shop && !game.Coop;
 
         void Awake()
         {

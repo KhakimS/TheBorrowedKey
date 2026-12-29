@@ -71,7 +71,7 @@ namespace BorrowedKey
                 window.color = Color.Lerp(glass, new Color(1, .89f, .62f), f);
                 yield return null;
             }
-            game.Talk(Story.Lines(epilogue, game.IsMage), () => StartCoroutine(Finish(game)));
+            game.Talk(Story.Lines(epilogue, game.SpeakerIsMage), () => StartCoroutine(Finish(game)));
         }
 
         IEnumerator Finish(DungeonGame game)

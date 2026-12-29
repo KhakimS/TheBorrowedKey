@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -68,6 +69,7 @@ namespace BorrowedKey
             gameplayHUD.SetActive(exploring || dialogue);
 
             hotbar.SetActive(exploring);
+            if (partnerBar != null) partnerBar.root.gameObject.SetActive(exploring);
             interactionPrompt.SetActive(exploring);
 
             noticePanel.SetActive(
@@ -85,12 +87,56 @@ namespace BorrowedKey
             if (exploring)
             {
                 UpdateHotbar();
-                UpdateCooldowns();
                 UpdateInteractionPrompt();
                 UpdateNotice();
                 UpdateHotbarHover();
             }
         }
+        // One player's status box: the original from the scene, or a copy of it for Player 2 in co-op.
+        sealed class StatusView
+        {
+            public RectTransform panel;
+            public Image portrait, healthFill, manaFill;
+            public Text name, healthText, manaText;
+            public GameObject manaFrame;
+        }
+        StatusView playerView, partnerView;
+
+        StatusView MainView() => playerView ??= new StatusView
+        {
+            panel = playerStatusPanel, portrait = playerPortrait, name = className,
+            healthFill = healthBarFill, healthText = healthText,
+            manaFrame = manaBarFrame, manaFill = manaBarFill, manaText = manaText
+        };
+
+        // Finds the part of a copied UI object that matches a part of the original (same child path).
+        static T Twin<T>(Component original, Transform source, Transform copy) where T : Component
+        {
+            if (!original) return null;
+            var parts = new List<string>();
+            var t = original.transform;
+            while (t && t != source) { parts.Insert(0, t.name); t = t.parent; }
+            if (t != source) return null;   // not inside the original object
+            var found = parts.Count == 0 ? copy : copy.Find(string.Join("/", parts));
+            return found ? found.GetComponent<T>() : null;
+        }
+
+        // Co-op: copy Player 1's box once and find the same parts inside the copy.
+        StatusView PartnerView()
+        {
+            if (partnerView != null) return partnerView;
+            var copy = Instantiate(playerStatusPanel, playerStatusPanel.parent);
+            copy.name = "Player 2 Status";
+            T Twin<T>(Component original) where T : Component => GameplayHUDController.Twin<T>(original, playerStatusPanel, copy);
+            var frame = Twin<Transform>(manaBarFrame ? manaBarFrame.transform : null);
+            return partnerView = new StatusView
+            {
+                panel = copy, portrait = Twin<Image>(playerPortrait), name = Twin<Text>(className),
+                healthFill = Twin<Image>(healthBarFill), healthText = Twin<Text>(healthText),
+                manaFrame = frame ? frame.gameObject : null, manaFill = Twin<Image>(manaBarFill), manaText = Twin<Text>(manaText)
+            };
+        }
+
         private void UpdatePlayerStatus()
         {
             var h = game.Hero;
@@ -98,39 +144,51 @@ namespace BorrowedKey
             if (!h || !game.Room)
                 return;
 
-            bool mage = game.IsMage;
+            var main = MainView();
+            DrawStatus(main, h, 0f);
+            if (game.Coop)
+            {
+                // Player 2's box sits right under Player 1's.
+                float top = main.panel.anchoredPosition.y - main.panel.sizeDelta.y / 2f - 6f;
+                DrawStatus(PartnerView(), game.Partner, top);
+            }
+        }
 
-            // Panel size and position
-            playerStatusPanel.sizeDelta =
-                new Vector2(157f, mage ? 56f : 42f);
+        private void DrawStatus(StatusView v, PlayerHero h, float below)
+        {
+            bool mage = h.IsMage;
+            float height = mage ? 56f : 42f;
 
-            playerStatusPanel.anchoredPosition =
-                new Vector2(84.5f, mage ? -33f : -26f);
+            // Panel size and position (Player 1 at the top, Player 2 under it)
+            v.panel.sizeDelta = new Vector2(157f, height);
+            v.panel.anchoredPosition = below == 0f
+                ? new Vector2(84.5f, mage ? -33f : -26f)
+                : new Vector2(84.5f, below - height / 2f);
 
             // Class information
-            className.text = h.Stats.role.ToString();
+            if (v.name)
+                v.name.text = game.Coop ? (h == game.Hero ? "P1 " : "P2 ") + h.Stats.role : h.Stats.role.ToString();
+            if (v.portrait)
+            {
+                v.portrait.sprite = PixelArt.Get("Shell/portrait_" + h.Stats.actor);
+                v.portrait.color = h.Down ? new Color(.45f, .45f, .45f) : Color.white;
+            }
 
-            playerPortrait.sprite =
-                PixelArt.Get("Shell/portrait_" + h.Stats.actor);
-
-            // Health
-            healthBarFill.fillAmount =
-                h.Health / (float)h.Stats.health;
-
-            healthText.text =
-                h.Health + "/" + h.Stats.health;
+            // Health (a downed hero shows how far their partner is with helping them up)
+            if (v.healthFill) v.healthFill.fillAmount = h.Health / (float)h.Stats.health;
+            if (v.healthText)
+                v.healthText.text = !h.Down ? h.Health + "/" + h.Stats.health
+                    : h.ReviveProgress > 0 ? "Reviving " + Mathf.RoundToInt(100 * h.ReviveProgress / game.reviveSeconds) + "%"
+                    : "DOWN";
 
             // Mana visibility
-            manaBarFrame.SetActive(mage);
-            manaText.gameObject.SetActive(mage);
+            if (v.manaFrame) v.manaFrame.SetActive(mage);
+            if (v.manaText) v.manaText.gameObject.SetActive(mage);
 
             if (mage)
             {
-                manaBarFill.fillAmount =
-                    h.Mana / h.Stats.mana;
-
-                manaText.text =
-                    Mathf.FloorToInt(h.Mana) + "/" + h.Stats.mana;
+                if (v.manaFill) v.manaFill.fillAmount = h.Mana / h.Stats.mana;
+                if (v.manaText) v.manaText.text = Mathf.FloorToInt(h.Mana) + "/" + h.Stats.mana;
             }
         }
         private void UpdateQuest()
@@ -151,7 +209,20 @@ namespace BorrowedKey
             if (!h)
                 return;
 
-            goldText.text = h.Bag.Gold.ToString();
+            if (!game.Coop)
+            {
+                goldText.text = h.Bag.Gold.ToString();
+                return;
+            }
+            // Co-op: "P1 gold | P2 gold" in a wider box (its right edge stays where it was).
+            var box = (RectTransform)goldText.transform.parent;
+            if (box.sizeDelta.x < 100f)
+            {
+                float right = box.anchoredPosition.x + box.sizeDelta.x * (1f - box.pivot.x);
+                box.sizeDelta = new Vector2(100f, box.sizeDelta.y);
+                box.anchoredPosition = new Vector2(right - 100f * (1f - box.pivot.x), box.anchoredPosition.y);
+            }
+            goldText.text = h.Bag.Gold + " | " + game.Partner.Bag.Gold;
         }
         private void UpdateBossStatus()
         {
@@ -185,61 +256,118 @@ namespace BorrowedKey
                 game.To(GameState.Paused);
             }
         }
+        // One player's hotbar: the original from the scene, or a copy of it for Player 2 in co-op.
+        sealed class HotbarView
+        {
+            public RectTransform root;
+            public Image attack;
+            public Image[] skills;
+            public GameObject manaSlot;
+            public Text healCount, manaCount;
+            public GameObject[] overlays;
+            public Text[] cooldowns, hotkeys;
+            public bool labelled;
+        }
+        HotbarView mainBar, partnerBar;
+
+        static Text HotkeyOf(Component slot)
+        {
+            var label = slot ? slot.transform.Find("HotkeyText") : null;
+            return label ? label.GetComponent<Text>() : null;
+        }
+
+        HotbarView MainBar() => mainBar ??= new HotbarView
+        {
+            root = (RectTransform)hotbar.transform, attack = attackIcon, skills = skillIcons,
+            manaSlot = manaPotionSlot, healCount = healthPotionCount, manaCount = manaPotionCount,
+            overlays = cooldownOverlays, cooldowns = cooldownTexts,
+            hotkeys = System.Array.ConvertAll(slotBackgrounds, HotkeyOf)
+        };
+
+        // Co-op: copy the hotbar once for Player 2. Its buttons are switched off (no mouse in co-op,
+        // and the copied click events would still fire Player 1's skills).
+        HotbarView PartnerBar()
+        {
+            if (partnerBar != null) return partnerBar;
+            var source = hotbar.transform;
+            var copy = Instantiate(hotbar, source.parent).transform;
+            copy.name = "Player 2 Hotbar";
+            foreach (var button in copy.GetComponentsInChildren<Button>(true)) button.enabled = false;
+            T Twin<T>(Component original) where T : Component => GameplayHUDController.Twin<T>(original, source, copy);
+            GameObject TwinObject(GameObject original) { var t = Twin<Transform>(original ? original.transform : null); return t ? t.gameObject : null; }
+            return partnerBar = new HotbarView
+            {
+                root = (RectTransform)copy, attack = Twin<Image>(attackIcon),
+                skills = System.Array.ConvertAll(skillIcons, i => Twin<Image>(i)),
+                manaSlot = TwinObject(manaPotionSlot),
+                healCount = Twin<Text>(healthPotionCount), manaCount = Twin<Text>(manaPotionCount),
+                overlays = System.Array.ConvertAll(cooldownOverlays, TwinObject),
+                cooldowns = System.Array.ConvertAll(cooldownTexts, t => Twin<Text>(t)),
+                hotkeys = System.Array.ConvertAll(slotBackgrounds, s => HotkeyOf(Twin<Image>(s)))
+            };
+        }
+
         private void UpdateHotbar()
         {
-            var h = game.Hero;
-
-            if (!h)
+            if (!game.Hero)
                 return;
 
-            bool mage = game.IsMage;
+            var main = MainBar();
+            if (!game.Coop)
+            {
+                DrawHotbar(main, game.Hero);
+                return;
+            }
+            // Co-op: Player 1's hotbar on the left half of the screen, Player 2's on the right.
+            var partner = PartnerBar();
+            partner.root.gameObject.SetActive(true);
+            main.root.anchoredPosition = new Vector2(-160f, main.root.anchoredPosition.y);
+            partner.root.anchoredPosition = new Vector2(160f, main.root.anchoredPosition.y);
+            DrawHotbar(main, game.Hero);
+            DrawHotbar(partner, game.Partner);
+        }
+
+        private void DrawHotbar(HotbarView v, PlayerHero h)
+        {
+            bool mage = h.IsMage;
 
             // Basic attack icon
-            attackIcon.sprite = h.Bag.Weapon
-                ? PixelArt.Get("Icons/" + h.Bag.Weapon.icon)
-                : PixelArt.Get(mage ? "Effects/impact2" : "Effects/slash1");
+            if (v.attack)
+                v.attack.sprite = h.Bag.Weapon
+                    ? PixelArt.Get("Icons/" + h.Bag.Weapon.icon)
+                    : PixelArt.Get(mage ? "Effects/impact2" : "Effects/slash1");
 
             // Class skill icons
-            for (int i = 0; i < 3; i++)
-            {
-                skillIcons[i].sprite =
-                    PixelArt.Get("Icons/" + h.Stats.icons[i]);
-            }
+            for (int i = 0; i < 3 && i < v.skills.Length; i++)
+                if (v.skills[i]) v.skills[i].sprite = PixelArt.Get("Icons/" + h.Stats.icons[i]);
 
-            // Health potion count
-            healthPotionCount.text =
-                h.Bag.Count("red").ToString();
+            // Potion counts (mana only for the Mage)
+            if (v.healCount) v.healCount.text = h.Bag.Count("red").ToString();
+            if (v.manaSlot) v.manaSlot.SetActive(mage);
+            if (mage && v.manaCount) v.manaCount.text = h.Bag.Count("blue").ToString();
 
-            // Mana potion visibility and count
-            manaPotionSlot.SetActive(mage);
-
-            if (mage)
-            {
-                manaPotionCount.text =
-                    h.Bag.Count("blue").ToString();
-            }
-        }
-        private void UpdateCooldowns()
-        {
-            var h = game.Hero;
-
-            if (!h)
-                return;
-
-            for (int i = 0; i < 3; i++)
+            // Skill cooldowns
+            for (int i = 0; i < 3 && i < v.overlays.Length; i++)
             {
                 float cooldown = h.ReadyIn[i];
-
                 bool coolingDown = cooldown > 0f;
-
-                cooldownOverlays[i].SetActive(coolingDown);
-
-                if (coolingDown)
-                {
-                    cooldownTexts[i].text =
-                        cooldown.ToString("0.0");
-                }
+                if (v.overlays[i]) v.overlays[i].SetActive(coolingDown);
+                if (coolingDown && i < v.cooldowns.Length && v.cooldowns[i])
+                    v.cooldowns[i].text = cooldown.ToString("0.0");
             }
+
+            // Co-op: show each player's own keys on their slots (set once).
+            if (h.Keys == null || v.labelled)
+                return;
+            var k = h.Keys;
+            var keys = new[] { k.attack, k.skill1, k.skill2, k.skill3, k.healPotion, k.manaPotion };
+            for (int i = 0; i < keys.Length && i < v.hotkeys.Length; i++)
+            {
+                if (!v.hotkeys[i]) continue;
+                v.hotkeys[i].text = HeroKeys.Name(keys[i]);
+                v.hotkeys[i].horizontalOverflow = HorizontalWrapMode.Overflow;
+            }
+            v.labelled = true;
         }
         private void UpdateInteractionPrompt()
         {
@@ -249,7 +377,7 @@ namespace BorrowedKey
             if (game.Nearest)
             {
                 promptText.text =
-                    "[F] " + game.Nearest.Prompt;
+                    "[" + game.InteractKey + "] " + game.Nearest.Prompt;
             }
             else
             {
@@ -280,7 +408,7 @@ namespace BorrowedKey
             if (!h)
                 return;
 
-            bool mage = game.IsMage;
+            bool mage = h.IsMage;
 
             for (int i = 0; i < slotBackgrounds.Length; i++)
             {
