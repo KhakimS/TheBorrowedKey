@@ -189,7 +189,8 @@ namespace BorrowedKey
                         enemy.Take(Attack + 13);
                 return;
             }
-            body.velocity=move*Stats.speed*(block>0?.72f:1);
+            Vector2 velocity = move * Stats.speed * (block > 0 ? .72f : 1);
+body.velocity = game.chapter.LimitCoopMovement(this, velocity);
         }
         void Swing(Vector2 dir,float reach,int damage)
         {
