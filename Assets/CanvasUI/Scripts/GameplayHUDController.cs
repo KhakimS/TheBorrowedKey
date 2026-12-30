@@ -71,6 +71,7 @@ namespace BorrowedKey
             hotbar.SetActive(exploring);
             if (partnerBar != null) partnerBar.root.gameObject.SetActive(exploring);
             interactionPrompt.SetActive(exploring);
+            if (partnerPromptRoot) partnerPromptRoot.gameObject.SetActive(exploring);
 
             noticePanel.SetActive(
                 exploring &&
@@ -167,7 +168,12 @@ namespace BorrowedKey
 
             // Class information
             if (v.name)
-                v.name.text = game.Coop ? (h == game.Hero ? "P1 " : "P2 ") + h.Stats.role : h.Stats.role.ToString();
+            {
+                v.name.supportRichText = true;
+                v.name.horizontalOverflow = HorizontalWrapMode.Overflow;
+                v.name.text = !game.Coop ? h.Stats.role.ToString()
+                    : (h == game.Hero ? "P1 " : "P2 ") + h.Stats.role + "   <color=#FFCF5B>" + h.Bag.Gold + " gold</color>";
+            }
             if (v.portrait)
             {
                 v.portrait.sprite = PixelArt.Get("Shell/portrait_" + h.Stats.actor);
@@ -209,20 +215,10 @@ namespace BorrowedKey
             if (!h)
                 return;
 
-            if (!game.Coop)
-            {
-                goldText.text = h.Bag.Gold.ToString();
-                return;
-            }
-            // Co-op: "P1 gold | P2 gold" in a wider box (its right edge stays where it was).
-            var box = (RectTransform)goldText.transform.parent;
-            if (box.sizeDelta.x < 100f)
-            {
-                float right = box.anchoredPosition.x + box.sizeDelta.x * (1f - box.pivot.x);
-                box.sizeDelta = new Vector2(100f, box.sizeDelta.y);
-                box.anchoredPosition = new Vector2(right - 100f * (1f - box.pivot.x), box.anchoredPosition.y);
-            }
-            goldText.text = h.Bag.Gold + " | " + game.Partner.Bag.Gold;
+            // Co-op: each player's gold is in their own status box instead (see DrawStatus).
+            var box = goldText.transform.parent.gameObject;
+            if (box.activeSelf == game.Coop) box.SetActive(!game.Coop);
+            goldText.text = h.Bag.Gold.ToString();
         }
         private void UpdateBossStatus()
         {
@@ -369,10 +365,65 @@ namespace BorrowedKey
             }
             v.labelled = true;
         }
+        Text partnerPrompt;
+        RectTransform partnerPromptRoot;
+
+        // Co-op: Player 1's prompt above their hotbar (left), a copy for Player 2 above theirs (right).
+        // Each shows what that player can use right now, or that player's own controls.
+        private void UpdateCoopPrompts()
+        {
+            var main = (RectTransform)interactionPrompt.transform;
+            if (!partnerPrompt)
+            {
+                var copy = Instantiate(interactionPrompt, main.parent);
+                copy.name = "Player 2 Prompt";
+                partnerPromptRoot = (RectTransform)copy.transform;
+                partnerPrompt = Twin<Text>(promptText, main, partnerPromptRoot);
+                FitInside(promptText, main);
+                FitInside(partnerPrompt, partnerPromptRoot);
+            }
+            if (!partnerPrompt) return;
+            partnerPromptRoot.gameObject.SetActive(interactionPrompt.activeSelf);
+            main.anchoredPosition = new Vector2(-160f, main.anchoredPosition.y);
+            partnerPromptRoot.anchoredPosition = new Vector2(160f, main.anchoredPosition.y);
+            DrawPrompt(promptText, game.Hero);
+            DrawPrompt(partnerPrompt, game.Partner);
+        }
+
+        // Keep a prompt's text inside its box: same width as the box minus a margin, shrinking the font if needed.
+        static void FitInside(Text text, RectTransform box)
+        {
+            if (!text) return;
+            var rect = text.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(box.sizeDelta.x - 12f, box.sizeDelta.y);
+            rect.anchoredPosition = new Vector2(0f, rect.anchoredPosition.y);
+            text.alignment = TextAnchor.MiddleCenter;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMaxSize = text.fontSize;
+            text.resizeTextMinSize = Mathf.Max(6, text.fontSize - 5);
+        }
+
+        void DrawPrompt(Text text, PlayerHero h)
+        {
+            var near = h.Down ? null : game.NearestTo(h);
+            text.text = near ? "[" + h.Keys.InteractName + "] " + near.Prompt
+                : h.Down ? "Down: your partner can revive you"
+                : h.Keys.Hint;
+            text.color = near ? new Color32(255, 207, 91, 255) : new Color32(255, 244, 216, 255);
+        }
+
         private void UpdateInteractionPrompt()
         {
             if (!game.Room)
                 return;
+            if (game.Coop && game.Partner && game.Partner.Keys != null)
+            {
+                UpdateCoopPrompts();
+                return;
+            }
 
             if (game.Nearest)
             {
