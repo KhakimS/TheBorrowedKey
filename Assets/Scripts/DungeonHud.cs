@@ -472,9 +472,7 @@ namespace BorrowedKey
                 var k = h.Keys;
                 if (shop && (Input.GetKeyDown(k.left) || Input.GetKeyDown(k.right)))
                 {
-                    s.selling = !s.selling; s.first = 0;
-                    s.pick = s.selling ? 0 : Mathf.Max(0, Array.FindIndex(Stock, it => it.Fits(h.Bag.Hero)));
-                    game.Sound("select", .4f);
+                    SwitchTab(h, s);
                     continue;
                 }
                 var items = SideItems(h, s, shop);
@@ -488,9 +486,24 @@ namespace BorrowedKey
                     s.pick = Mathf.Clamp(s.pick + move, 0, items.Length - 1);
                     game.Sound("select", .4f);
                 }
-                if (Input.GetKeyDown(k.interact) && items.Length > 0)
+                if (k.InteractPressed && items.Length > 0)
                     Act(h, s, items[Mathf.Clamp(s.pick, 0, items.Length - 1)], shop);
             }
+        }
+
+        void SwitchTab(PlayerHero h, Side s)
+        {
+            s.selling = !s.selling; s.first = 0;
+            s.pick = s.selling ? 0 : Mathf.Max(0, Array.FindIndex(Stock, it => it.Fits(h.Bag.Hero)));
+            game.Sound("select", .4f);
+        }
+
+        // Mouse: the first click picks an item, a second click on it (or on the action line) uses / buys / sells it.
+        void Click(PlayerHero h, Side s, int index, ItemData item, bool shop)
+        {
+            if (s.pick == index) { Act(h, s, item, shop); return; }
+            s.pick = index;
+            game.Sound("select", .4f);
         }
 
         void Act(PlayerHero h, Side s, ItemData item, bool shop)
@@ -518,7 +531,8 @@ namespace BorrowedKey
             Shade(.88f);
             string title = !shop ? "Inventory" : game.chapter.InTavern ? "Innkeeper" : "Merchant";
             Ribbon(R(194, 2, 252, 38), title, 2f);
-            Text(R(470, 12, 160, 16), shop ? "Esc  leave" : "I / Esc  close", 1.05f, Ash, Right, false, true);
+            Text(R(470, 12, 160, 16), shop ? "[Esc] leave" : "[I] or [Esc] close", 1.05f, Ash, Right, false, true);
+            if (Hit(R(470, 8, 160, 24))) game.Cancel();
             for (int i = 0; i < 2; i++) CoopSide(i, shop);
         }
 
@@ -544,8 +558,8 @@ namespace BorrowedKey
             float detailTop;
             if (shop)
             {
-                Tab(R(x + 16, 103, 140, 20), "Buy", !s.selling);
-                Tab(R(x + 164, 103, 140, 20), "Sell", s.selling);
+                if (Tab(R(x + 16, 103, 140, 20), "Buy", !s.selling) && s.selling) SwitchTab(h, s);
+                if (Tab(R(x + 164, 103, 140, 20), "Sell", s.selling) && !s.selling) SwitchTab(h, s);
                 s.first = Mathf.Clamp(s.first, s.pick - ShopRows + 1, s.pick);
                 s.first = Mathf.Clamp(s.first, 0, Mathf.Max(0, items.Length - ShopRows));
                 for (int r = 0; r < ShopRows; r++)
@@ -554,6 +568,8 @@ namespace BorrowedKey
                     var item = items[n]; float y = 128 + r * 22;
                     bool active = n == s.pick;
                     if (active) Fill(R(x + 16, y, 288, 21), new Color(1, .81f, .36f, .22f));
+                    else if (R(x + 16, y, 288, 21).Contains(Event.current.mousePosition)) Fill(R(x + 16, y, 288, 21), new Color(1, 1, 1, .08f));
+                    if (Hit(R(x + 16, y, 288, 21))) Click(h, s, n, item, true);
                     ItemIcon(R(x + 20, y + 2, 17, 17), item.icon);
                     string name = item.title + (s.selling && bag.Count(item.id) > 1 ? " x" + bag.Count(item.id) : "");
                     bool usable = Blocked(h, s, item, true).Length == 0;
@@ -577,6 +593,7 @@ namespace BorrowedKey
                     bool active = item && n == s.pick;
                     ui.Image(r, active ? "slot_selected" : item ? SlotArt(item) : "slot_normal");
                     if (!item) continue;
+                    if (Hit(r)) Click(h, s, n, item, false);
                     ItemIcon(R(r.x + 7, r.y + 7, 34, 34), item.icon);
                     if (bag.Count(item.id) > 1) Text(R(r.x + 3, r.yMax - 13, r.width - 6, 11), "x" + bag.Count(item.id), 1, Gold, Right, false, true);
                     if (bag.Equipped(item)) Text(R(r.x + 4, r.y + 3, 20, 10), "E", 1, Mint, Left, false, true);
@@ -602,12 +619,13 @@ namespace BorrowedKey
                 string line = Time.unscaledTime < s.noteUntil ? s.note : blocked.Length > 0 ? blocked
                     : "[" + HeroKeys.Name(k.interact) + "] " + Verb(s, chosen, shop);
                 FitText(R(x + 24, 318 - 18, 272, 15), line, 1.1f, blocked.Length > 0 && Time.unscaledTime >= s.noteUntil ? Ash : Gold, Center);
+                if (Hit(R(x + 16, 296, 288, 22))) Act(h, s, chosen, shop);
             }
 
             // How to drive this side
             string help = shop
-                ? k.MoveName + "  choose / switch Buy-Sell  ·  " + HeroKeys.Name(k.interact) + "  confirm"
-                : k.MoveName + "  choose  ·  " + HeroKeys.Name(k.interact) + "  use";
+                ? "[" + k.MoveName + "] choose, switch Buy or Sell   [" + HeroKeys.Name(k.interact) + "] confirm"
+                : "[" + k.MoveName + "] choose   [" + HeroKeys.Name(k.interact) + "] use";
             FitText(R(x + 16, 326, 288, 20), help, 1.1f, Cream, Center, true);
         }
     }
