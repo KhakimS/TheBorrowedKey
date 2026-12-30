@@ -29,8 +29,9 @@ namespace BorrowedKey
 
             var line = game.CurrentLine;
 
-            speakerName.text = line.speaker == "You" && !game.Room.InCastle
-                ? game.Hero.Stats.role.ToString()
+            // "You" = the hero speaking this moment (in co-op: whoever triggered it).
+            speakerName.text = line.speaker == "You" && (!game.Room.InCastle || game.Coop)
+                ? game.SpeakerName
                 : line.speaker;
 
             dialogueContent.text = line.text;
@@ -51,7 +52,7 @@ namespace BorrowedKey
             var portrait = game.chapter.Portrait(speaker);
             if (!portrait)
             {
-                string actor = speaker == "You" ? game.Hero.Stats.actor : speaker.ToLowerInvariant();
+                string actor = speaker == "You" ? game.Speaker.Stats.actor : speaker.ToLowerInvariant();
                 portrait = speaker == "Recovered"
     ? PixelArt.Get(game.CurrentLine.text.Contains("Graveheart") ? "Icons/shard" : "Icons/gem")
     : PixelArt.Get("Shell/portrait_" + actor);

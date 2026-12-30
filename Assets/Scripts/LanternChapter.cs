@@ -62,7 +62,7 @@ namespace BorrowedKey
         public void Follow()
         {
             var centre = forest.Origin;
-            float x = Mathf.Clamp(game.Hero.Feet.x - centre.x, -cameraTravel, cameraTravel);
+            float x = Mathf.Clamp(game.PartyFeet.x - centre.x, -cameraTravel, cameraTravel);   // midpoint of both heroes in co-op
             game.View.transform.position = new Vector3(centre.x + x, centre.y + Mathf.InverseLerp(cameraTravel - 6, cameraTravel, x), -10);
         }
 
@@ -113,7 +113,7 @@ namespace BorrowedKey
             yield return null;
             yield return Fade(1, 0);
             if (destination == forest && !MetKenny)
-                game.Talk(Story.Lines(kenny.lines, game.IsMage), () => MetKenny = true);
+                game.Talk(Story.Lines(kenny.lines, game.SpeakerIsMage), () => MetKenny = true);
             else game.To(GameState.Exploring);
         }
 
@@ -124,7 +124,7 @@ namespace BorrowedKey
             if (person == innkeeper)
             {
                 if (MetInnkeeper) OpenShop();
-                else game.Talk(Story.Lines(person.lines, game.IsMage), OpenShop);
+                else game.Talk(Story.Lines(person.lines, game.SpeakerIsMage), OpenShop);
                 return;
             }
             if (person == kenny || Heard(person.id))
@@ -132,11 +132,11 @@ namespace BorrowedKey
                 game.Talk(new[] { new Line(person.displayName, person.reminder) });
                 return;
             }
-            game.Talk(Story.Lines(person.lines, game.IsMage), () =>
+            game.Talk(Story.Lines(person.lines, game.SpeakerIsMage), () =>
             {
                 if (!heard.Add(person.id)) return;
                 game.RefreshDoors();
-                if (Ready) game.Talk(new[] { thought.ToLine(game.IsMage) });
+                if (Ready) game.Talk(new[] { thought.ToLine(game.SpeakerIsMage) });
             });
         }
 
@@ -170,7 +170,7 @@ namespace BorrowedKey
             yield return null;
             yield return Fade(1, 0);
             Leaving = false;
-            if (firstVisit) game.Talk(Story.Lines(hall.entryStory, game.IsMage));
+            if (firstVisit) game.Talk(Story.Lines(hall.entryStory, game.SpeakerIsMage));
             else game.To(GameState.Exploring);
         }
     }

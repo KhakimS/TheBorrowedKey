@@ -20,7 +20,7 @@ namespace BorrowedKey
             timer+=Time.deltaTime;
             ring.color=Color.Lerp(PixelArt.Hex,Color.white,Mathf.PingPong(timer*4,1));
             if(timer<delay)return;
-            if(Vector2.Distance(transform.position,game.Hero.Feet)<radius+.12f)game.Hero.Take(power);
+            foreach(var hero in game.Heroes)if(Vector2.Distance(transform.position,hero.Feet)<radius+.12f)hero.Take(power);
             VisualPulse.Show(game.Room.transform,transform.position,"disk",PixelArt.Hex,new Vector2(radius*2,radius*2),.28f,258,true);
             game.Sound("dark");Destroy(gameObject);
         }

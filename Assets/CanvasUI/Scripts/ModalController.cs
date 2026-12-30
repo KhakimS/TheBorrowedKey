@@ -74,7 +74,7 @@ namespace BorrowedKey
                 {
                     infoTitle.text = "Escape from the Dungeon";
                     infoDescription.text = "Don't give up! The key is still in your cell.";
-                    primaryLabel.text = "Retry as " + game.Hero.Stats.role;
+                    primaryLabel.text = game.Coop ? "Retry together" : "Retry as " + game.Hero.Stats.role;
                 }
             }
         }

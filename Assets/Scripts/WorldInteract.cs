@@ -86,16 +86,16 @@ namespace BorrowedKey
             if(!Available || game.State!=GameState.Exploring) return;
             switch(kind) {
                 case UseKind.Key:
-                    Used=true; game.HasKey=true; game.Hero.Bag.Add("key"); game.Sound("key"); Refresh(); game.Talk(Story.Key); break;
+                    Used=true; game.HasKey=true; foreach(var bag in game.Bags)bag.Add("key"); game.Sound("key"); Refresh(); game.Talk(Story.Key); break;
                 case UseKind.CellGate:
                     if(!game.HasKey){game.Notify("It's locked. Find the key first.");return;}
                     Used = true;
                     game.GateOpen = true;
                     if (barrier) barrier.enabled = false;
-                    game.Hero.Bag.RecoverSupplies();
+                    foreach(var bag in game.Bags)bag.RecoverSupplies();
                     game.Sound("door");
                     game.RefreshDoors();
-                    game.Talk(Story.Gate(game.IsMage));
+                    game.Talk(Story.Gate(game.SpeakerIsMage));
                     var cell = GetComponentInParent<PrisonCell>();
                     if (cell && visual) cell.Unlock(visual);
                     break;

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -26,10 +27,51 @@ namespace BorrowedKey
         [SerializeField] AudioClip dungeonMusic, lanternMusic, castleIntro, castleMusic;
         public GameState State { get; private set; }
         public DungeonRoom Room { get; private set; }
+        // Player 1. In single player the only hero; in co-op it also holds the shared gold and items.
         public PlayerHero Hero { get; private set; }
+        // Player 2 in local co-op, otherwise null.
+        public PlayerHero Partner { get; private set; }
+        public bool Coop => Partner;
+        public IEnumerable<PlayerHero> Heroes
+        {
+            get
+            {
+                if (Hero) yield return Hero;
+                if (Partner) yield return Partner;
+            }
+        }
+        // Enemies go after the closest hero who is still standing.
+        public PlayerHero Target(Vector2 from)
+        {
+            PlayerHero best = null; float closest = float.MaxValue;
+            foreach (var h in Heroes)
+            {
+                if (h.Down) continue;
+                float d = (h.Feet - from).sqrMagnitude;
+                if (d < closest) { closest = d; best = h; }
+            }
+            return best ? best : Hero;
+        }
+        public Vector2 PartyFeet => Partner ? (Hero.Feet + Partner.Feet) / 2 : Hero.Feet;
+        [Header("Local co-op (keyboard only)")]
+        public HeroKeys player1Keys = HeroKeys.Player1();
+        public HeroKeys player2Keys = HeroKeys.Player2();
+        [Tooltip("Seconds a standing hero must stay next to a downed partner to help them up.")]
+        public float reviveSeconds = 2f;
         public WorldInteract Nearest { get; private set; }
+        // Who is standing next to Nearest, and the key they press to use it.
+        public PlayerHero NearestBy { get; private set; }
+        public string InteractKey => NearestBy && NearestBy.Keys != null ? HeroKeys.Name(NearestBy.Keys.interact) : "F";
+        // Every player's bag. In co-op each player has their own; rewards go into both.
+        public IEnumerable<Inventory> Bags => Heroes.Select(h => h.Bag);
         public Enemy Boss => Room ? Room.Enemies.Find(e => e.IsBoss) : null;
         public bool IsMage => Hero && Hero.Stats.role==HeroClass.Mage;
+        // Story lines and the dialogue portrait use this hero: in co-op whoever last used something
+        // (opened a door, talked to someone), otherwise Player 1.
+        PlayerHero speaker;
+        public PlayerHero Speaker => Coop && speaker ? speaker : Hero;
+        public bool SpeakerIsMage => Speaker && Speaker.IsMage;
+        public string SpeakerName => !Speaker ? "You" : Coop ? (Speaker == Hero ? "P1 " : "P2 ") + Speaker.Stats.role : Speaker.Stats.role.ToString();
         public bool HasKey, GateOpen, BossDead, VaultClaimed;
         public bool MetMerchant { get; private set; }
         public bool CanAdvance
@@ -64,13 +106,13 @@ namespace BorrowedKey
         public bool ShopSell;
         public Vector2 ListScroll;
         // Only an explicit retry carries the current run through the scene reload.
-        static (HeroClass role, TavernCheckpoint checkpoint)? pendingRetry;
+        static (HeroClass role, TavernCheckpoint checkpoint, bool coop)? pendingRetry;
         TavernCheckpoint tavernCheckpoint;
         public bool HasTavernCheckpoint => Room == chapter.tavern || tavernCheckpoint != null;
 
         sealed class TavernCheckpoint
         {
-            readonly Inventory.Snapshot inventory;
+            readonly Inventory.Snapshot inventory, partnerInventory;
             readonly Resident[] patrons;
             readonly bool metKenny, metInnkeeper, hasKey, gateOpen, bossDead, vaultClaimed, metMerchant, chestStory;
             readonly int kills, chests;
@@ -78,6 +120,7 @@ namespace BorrowedKey
             public TavernCheckpoint(DungeonGame game)
             {
                 inventory = new Inventory.Snapshot(game.Hero.Bag);
+                partnerInventory = game.Partner ? new Inventory.Snapshot(game.Partner.Bag) : null;
                 var inn = game.chapter;
                 patrons = inn.patrons.Where(p => inn.Heard(p.id)).Select(p => p.id).ToArray();
                 metKenny = inn.MetKenny;
@@ -95,6 +138,7 @@ namespace BorrowedKey
             public void Restore(DungeonGame game)
             {
                 inventory.Restore(game.Hero.Bag);
+                if (partnerInventory != null && game.Partner) partnerInventory.Restore(game.Partner.Bag);
                 game.chapter.RestoreConversations(metKenny, metInnkeeper, patrons);
                 game.HasKey = hasKey;
                 game.GateOpen = gateOpen;
@@ -132,7 +176,7 @@ namespace BorrowedKey
             {
                 var retry = pendingRetry.Value;
                 pendingRetry = null;
-                BeginRun(retry.role, retry.checkpoint);
+                BeginRun(retry.role, retry.checkpoint, retry.coop);
             }
         }
         public void To(GameState value)
@@ -141,7 +185,7 @@ namespace BorrowedKey
             State=value;stateSince=Time.unscaledTime;
             bool ticking=value==GameState.Exploring;
             Time.timeScale=ticking?1:0;
-            if(!ticking){if(Hero)Hero.Halt();if(Room)foreach(var e in Room.Enemies)e.Halt();}
+            if(!ticking){foreach(var h in Heroes)h.Halt();if(Room)foreach(var e in Room.Enemies)e.Halt();}
             ListScroll=Vector2.zero;
         }
         void StartAudio()
@@ -207,11 +251,24 @@ namespace BorrowedKey
         }
         public void Choose(){Sound("select");To(GameState.ChooseClass);}
         public void StartRun(HeroClass role) => BeginRun(role, null);
+        // Local co-op: Player 1 is the Knight, Player 2 the Mage, both on one keyboard.
+        public void StartCoop() => BeginRun(HeroClass.Knight, null, true);
 
-        void BeginRun(HeroClass role, TavernCheckpoint checkpoint)
+        void BeginRun(HeroClass role, TavernCheckpoint checkpoint, bool coop = false)
         {
             if(Hero)return;
             Hero=Instantiate(heroPrefabs[(int)role]);Hero.StartHero(this,classes[(int)role]);
+            if (coop)
+            {
+                var other = role == HeroClass.Knight ? HeroClass.Mage : HeroClass.Knight;
+                Partner = Instantiate(heroPrefabs[(int)other]);
+                Partner.name = "Player 2 (" + other + ")";
+                Partner.StartHero(this, classes[(int)other]);
+                Hero.Keys = player1Keys;
+                Partner.Keys = player2Keys;
+            }
+            // Heroes walk through each other so they never block a doorway.
+            Physics2D.IgnoreLayerCollision(Hero.gameObject.layer, Hero.gameObject.layer, coop);
             if (checkpoint != null)
             {
                 checkpoint.Restore(this);
@@ -236,7 +293,15 @@ namespace BorrowedKey
             PlayMusic(Room.InCastle ? castleMusic : Room.InDungeon ? dungeonMusic : lanternMusic);
             bool wasVisited = Room.Visited;
             Room.Enter(this);
-            Hero.Warp(Room.Entry(fromSouth));
+            Vector2 entry = Room.Entry(fromSouth);
+            Hero.Warp(entry);
+            if (Partner)
+            {
+                // Arrive side by side; anyone who was down gets back up at a new door.
+                Vector2 side = Room.LineOpen(entry, entry + Vector2.right * .7f, .24f) ? Vector2.right : Vector2.left;
+                Partner.Warp(entry + side * .7f);
+                foreach (var h in Heroes) h.Revive(.35f);
+            }
             // Keep both bosses below the shared health bar when combat begins.
             float framing = Room.doorRule switch
             {
@@ -246,7 +311,7 @@ namespace BorrowedKey
                 _ => Room.InCastle ? .55f : 0
             };
             View.transform.position=new Vector3(Room.Origin.x,Room.Origin.y + framing,-10);
-            if (Room.Peaceful) Hero.EnterSanctuary(Room.arrival ? (Vector2)Room.arrival.up : Vector2.up);
+            if (Room.Peaceful) foreach (var h in Heroes) h.EnterSanctuary(Room.arrival ? (Vector2)Room.arrival.up : Vector2.up);
             if (Room == chapter.forest) chapter.Follow();
             Physics2D.SyncTransforms();
             Nearest=null;
@@ -254,7 +319,7 @@ namespace BorrowedKey
             RefreshDoors();
             if(index>0)Sound("door");
             if (Room == chapter.tavern && !wasVisited) Notify("Tavern checkpoint reached");
-            if (!wasVisited && index > 0 && !Room.Peaceful) Talk(Story.Lines(Room.entryStory, IsMage));
+            if (!wasVisited && index > 0 && !Room.Peaceful) Talk(Story.Lines(Room.entryStory, SpeakerIsMage));
         }
         public void ClearEffects()
         {
@@ -266,7 +331,7 @@ namespace BorrowedKey
             foreach (var shot in Room.GetComponentsInChildren<Projectile>()) Remove(shot);
             foreach (var ritual in Room.GetComponentsInChildren<DarkRitual>()) Remove(ritual);
             foreach (var pulse in Room.GetComponentsInChildren<VisualPulse>()) Remove(pulse);
-            foreach (var pulse in Hero.GetComponentsInChildren<VisualPulse>()) Remove(pulse);
+            foreach (var h in Heroes) foreach (var pulse in h.GetComponentsInChildren<VisualPulse>()) Remove(pulse);
         }
         public void RefreshDoors(){if(Room && Room.Places!=null)foreach(var p in Room.Places)p.Refresh();}
         public void Talk(Line[] text,Action finish=null)
@@ -334,28 +399,28 @@ namespace BorrowedKey
                 foreach(var ritual in Room.GetComponentsInChildren<DarkRitual>()){ritual.gameObject.SetActive(false);Destroy(ritual.gameObject);}
                 RefreshDoors();Sound("victory");Talk(Story.Death);return;
             }
-            int gold=e.Kind==EnemyKind.Archer?7:e.Kind==EnemyKind.Orc?12:e.Kind==EnemyKind.Goblin?4:5;Hero.Bag.AddGold(gold);
-            if(FoesFallen%3==0)Hero.Bag.Add("scrap");
+            int gold=e.Kind==EnemyKind.Archer?7:e.Kind==EnemyKind.Orc?12:e.Kind==EnemyKind.Goblin?4:5;foreach(var bag in Bags){bag.AddGold(gold);if(FoesFallen%3==0)bag.Add("scrap");}
             Notify("+"+gold+" gold"+(FoesFallen%3==0?"  •  Iron clasp":""));
             if(Room.Alive==0){RefreshDoors();Sound("key",.62f);Notify("All clear! The north door is open.");}
         }
         public void ClaimSupplies()
         {
             Nearest = null;
-            Hero.Bag.Add("red", 3);
+            foreach (var bag in Bags) bag.Add("red", 3);
             ChestsOpened++;
             Sound("key");
             Notify("+3 Healing Potions");
         }
         public void Loot(int tier)
         {
-            var bag=Hero.Bag;string msg;
-            switch(tier){
+            string msg="";
+            foreach(var bag in Bags)switch(tier){
                 case 1:bag.AddGold(11);bag.Add("red");bag.Add("scrap");msg="You found 11 gold, a healing potion and an iron clasp.";break;
                 case 2:bag.AddGold(13);bag.Add("blue");msg="You found 13 gold and a mana potion.";break;
                 case 3:bag.AddGold(25);bag.Add("charm");bag.Add("ruby");msg="You found 25 gold, a watchman's charm and a ruby.";break;
                 default:bag.AddGold(90);bag.Add("heart");VaultClaimed=true;msg="You found 90 gold and the Graveheart, a dark crystal!";break;
             }
+            if(Coop)msg+=" Both heroes get the same.";
             ChestsOpened++;Sound(tier==4?"victory":"coins");Notify(msg);
             Line found=new Line("Recovered",msg);
             if(!chestStory && tier<4){chestStory=true;Talk(new[]{found,Story.Treasure[0]});}
@@ -378,13 +443,48 @@ namespace BorrowedKey
             }
         }
         public void Defeat(){Sound("loss");To(GameState.Defeated);}
+        // A hero reached 0 health. The run is lost only when nobody is left standing.
+        public void HeroDown(PlayerHero hero)
+        {
+            if (Heroes.All(h => h.Down)) { Defeat(); return; }
+            Notify(hero.Label + " is down! Stand next to them to help them up.");
+        }
+        void UpdateRevive()
+        {
+            if (!Coop) return;
+            foreach (var downed in Heroes)
+            {
+                if (!downed.Down) continue;
+                bool helped = Heroes.Any(h => !h.Down && Vector2.Distance(h.Feet, downed.Feet) < 1.1f);
+                downed.ReviveProgress = helped ? downed.ReviveProgress + Time.deltaTime : 0;
+                if (downed.ReviveProgress >= reviveSeconds)
+                {
+                    downed.Revive(.35f);
+                    Sound("key", .6f);
+                    Notify(downed.Label + " is back on their feet!");
+                }
+                else if (helped) Notify("Helping " + downed.Label + " up...");
+            }
+        }
+        WorldInteract NearestTo(PlayerHero hero)
+        {
+            if (!hero || hero.Down) return null;
+            WorldInteract found = null; float best = 1.38f;
+            foreach (var p in Room.Places)
+            {
+                if (!p.Available) continue;
+                float d = Vector2.Distance(hero.Feet, p.transform.position);
+                if (d < best) { best = d; found = p; }
+            }
+            return found;
+        }
         public void Restart(bool sameClass)
         {
             pendingRetry = null;
             if (sameClass && Hero)
             {
                 var checkpoint = Room == chapter.tavern ? new TavernCheckpoint(this) : tavernCheckpoint;
-                pendingRetry = (Hero.Stats.role, checkpoint);
+                pendingRetry = (Hero.Stats.role, checkpoint, Coop);
             }
             Time.timeScale=1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
@@ -411,7 +511,7 @@ namespace BorrowedKey
                 View.orthographicSize = Mathf.Max(height, 9.78f / Mathf.Max(.4f, View.aspect));
             }
             if(State==GameState.Transition || InputLocked)return;
-            if(State==GameState.Waking){if(WakeAlpha<=0)Talk(Story.Opening(IsMage));return;}
+            if(State==GameState.Waking){if(WakeAlpha<=0)Talk(Story.Opening(SpeakerIsMage));return;}
             bool confirm=Input.GetKeyDown(KeyCode.Return)||Input.GetKeyDown(KeyCode.KeypadEnter);
             if(State==GameState.Dialogue)
             {
@@ -423,6 +523,7 @@ namespace BorrowedKey
             if(State==GameState.ChooseClass){
                 if(Input.GetKeyDown(KeyCode.Alpha1))StartRun(HeroClass.Knight);
                 else if(Input.GetKeyDown(KeyCode.Alpha2))StartRun(HeroClass.Mage);
+                else if(Input.GetKeyDown(KeyCode.Alpha3))StartCoop();
                 else if(Input.GetKeyDown(KeyCode.Escape))To(GameState.Title);
                 return;
             }
@@ -431,13 +532,14 @@ namespace BorrowedKey
             if(Input.GetKeyDown(KeyCode.I) && (State==GameState.Exploring||State==GameState.Inventory)){
                 To(State==GameState.Inventory?GameState.Exploring:GameState.Inventory);return;}
             if(State!=GameState.Exploring)return;
-            Nearest=null;float best=1.38f;
-            foreach(var p in Room.Places){
-                if(!p.Available)continue;
-                float d=Vector2.Distance(Hero.Feet,p.transform.position);
-                if(d<best){best=d;Nearest=p;}
-            }
-            if(Input.GetKeyDown(KeyCode.F) && Nearest)Nearest.Use();
+            UpdateRevive();
+            var first=NearestTo(Hero);
+            if(!Coop){Nearest=first;NearestBy=Hero;if(Input.GetKeyDown(KeyCode.F) && Nearest)Nearest.Use();return;}
+            // Co-op: either player can use what stands next to them with their own key.
+            var second=NearestTo(Partner);
+            Nearest=first?first:second;NearestBy=first?Hero:Partner;
+            if(first && Input.GetKeyDown(Hero.Keys.interact)){Nearest=first;NearestBy=Hero;speaker=Hero;first.Use();}
+            else if(second && Input.GetKeyDown(Partner.Keys.interact)){Nearest=second;NearestBy=Partner;speaker=Partner;second.Use();}
         }
     }
 }

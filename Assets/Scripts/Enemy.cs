@@ -67,12 +67,14 @@ namespace BorrowedKey
         {
             if(!game || !game.Hero || dying || game.State!=GameState.Exploring || game.InputLocked)return;
             float dt=Time.deltaTime;attack-=dt;slow-=dt;patrol+=dt;intent=Vector2.zero;
-            Vector2 feet=transform.position, to=game.Hero.Feet-feet;
+            // In co-op this is the closest hero still standing; in single player it is always the hero.
+            var hero=game.Target(transform.position);
+            Vector2 feet=transform.position, to=hero.Feet-feet;
             float dist=to.magnitude;Vector2 dir=to.normalized;
             if (King) { intent = King.Tick(dt, to); return; }
             if (Caster) { Caster.Tick(dt); return; }
-            if(Kind == EnemyKind.Necromancer){BossBrain(dt,dir);return;}
-            if(!alert)alert=dist<5.9f && room.LineOpen(Centre,game.Hero.Centre);
+            if(Kind == EnemyKind.Necromancer){BossBrain(dt,dir,hero);return;}
+            if(!alert)alert=dist<5.9f && room.LineOpen(Centre,hero.Centre);
             if(!alert){
                 Vector2 post=home+Vector2.right*(Mathf.Sin(patrol*.78f)*.65f);
                 Walk(post-feet,.64f);return;
@@ -82,17 +84,17 @@ namespace BorrowedKey
                 if(windup<=0){
                     if(Kind==EnemyKind.Archer){game.Shoot(Centre,lockedAim,ShotKind.Arrow,10+room.index);game.Sound("arrow",.28f);}
                     else if(IsOrc){
-                        if(dist<OrcHitRange && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(19+room.index);
+                        if(dist<OrcHitRange && room.LineOpen(Centre,hero.Centre))hero.Take(19+room.index);
                         game.Sound("hit",.5f);
                     }
                     else if(IsGoblin){
-                        if(dist<GoblinHitRange && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(4+room.index);
+                        if(dist<GoblinHitRange && room.LineOpen(Centre,hero.Centre))hero.Take(4+room.index);
                         game.Sound("slash",.25f);
                     }
-                    else if(dist<1.28f && room.LineOpen(Centre,game.Hero.Centre))game.Hero.Take(Summoner ? 12 : 12+room.index);
+                    else if(dist<1.28f && room.LineOpen(Centre,hero.Centre))hero.Take(Summoner ? 12 : 12+room.index);
                 }return;
             }
-            bool clear=room.LineOpen(Centre,game.Hero.Centre);
+            bool clear=room.LineOpen(Centre,hero.Centre);
             if(Kind==EnemyKind.Archer){
                 if(attack<=0 && dist<7.8f && clear){Prepare(dir,.46f,1.9f);return;}
                 Vector2 strafe=Vector2.Perpendicular(dir)*side;
@@ -122,7 +124,7 @@ namespace BorrowedKey
             lockedAim=dir;windup=lead;attack=recovery;view.Look(dir);view.Play("attack",lead+.12f);
             VisualPulse.Show(room.transform,Centre+dir*(IsOrc?.4f:.24f),"aura",new Color(1,.53f,.26f,.76f),Vector2.one*(IsOrc?1.2f:IsGoblin?.55f:.75f),lead,246);
         }
-        void BossBrain(float dt,Vector2 dir)
+        void BossBrain(float dt,Vector2 dir,PlayerHero hero)
         {
             bossMove-=dt;ritual-=dt;summon-=dt;view.Motion(Vector2.zero);view.Look(dir);
             if(bossMove<=0){
@@ -132,11 +134,11 @@ namespace BorrowedKey
                 bossMove=SecondPhase?4.8f:6.2f;
             }
             if(attack<=0){
-                Vector2 aim=(game.Hero.Centre-Centre).normalized;view.Look(aim);view.Play("attack",.38f);game.Shoot(Centre,aim,ShotKind.Hex,SecondPhase?19:15);
+                Vector2 aim=(hero.Centre-Centre).normalized;view.Look(aim);view.Play("attack",.38f);game.Shoot(Centre,aim,ShotKind.Hex,SecondPhase?19:15);
                 if(SecondPhase)for(int sign=-1;sign<=1;sign+=2)game.Shoot(Centre,Quaternion.Euler(0,0,17*sign)*aim,ShotKind.Hex,16);
                 attack=SecondPhase?1.0f:1.62f;game.Sound("dark",.48f);
             }
-            if(ritual<=0){DarkRitual.Cast(game,game.Hero.Feet,SecondPhase?1.28f:1.06f,SecondPhase?.93f:1.23f,SecondPhase?27:21);ritual=SecondPhase?3.0f:4.6f;}
+            if(ritual<=0){DarkRitual.Cast(game,hero.Feet,SecondPhase?1.28f:1.06f,SecondPhase?.93f:1.23f,SecondPhase?27:21);ritual=SecondPhase?3.0f:4.6f;}
             if(SecondPhase && summon<=0 && room.Alive<3){
                 Vector2 at=room.Origin+new Vector2(counter%2==0?-2.8f:2.8f,-.7f);
                 room.Spawn(game,EnemyKind.Skeleton,at);summon=6.8f;

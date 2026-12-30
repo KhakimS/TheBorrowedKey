@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 
 namespace BorrowedKey
@@ -36,7 +37,7 @@ namespace BorrowedKey
             var room = game.Room;
             var local = p - room.Origin;
             if (Mathf.Abs(local.x) > room.halfSize.x - .55f || Mathf.Abs(local.y) > room.halfSize.y - .55f ||
-                Vector2.Distance(p, game.Hero.Feet) < 1.15f || Physics2D.OverlapCircle(p, .48f, 1 << 8)) return false;
+                game.Heroes.Any(h => Vector2.Distance(p, h.Feet) < 1.15f) || Physics2D.OverlapCircle(p, .48f, 1 << 8)) return false;
             foreach (var place in room.Places)
                 if (Vector2.Distance(p, place.transform.position) < 1.55f) return false;
             foreach (var enemy in room.Enemies)
@@ -79,7 +80,8 @@ namespace BorrowedKey
             }
             else if (!Servant && nextSummon <= 0) BeginSummon();
 
-            Vector2 target = game.Hero.Centre - self.Centre;
+            var hero = game.Target(self.Centre);
+            Vector2 target = hero.Centre - self.Centre;
             // Lock aim at the start of the casting animation, so sidestepping still works.
             view.Look(release > 0 ? aim : target);
             if (release > 0)
@@ -89,7 +91,7 @@ namespace BorrowedKey
                 game.Shoot(self.Centre, aim, ShotKind.Hex, hexDamage);
                 game.Sound("dark", .45f);
             }
-            else if (nextHex <= 0 && game.Room.LineOpen(self.Centre, game.Hero.Centre))
+            else if (nextHex <= 0 && game.Room.LineOpen(self.Centre, hero.Centre))
             {
                 aim = target.sqrMagnitude < .001f ? Vector2.down : target.normalized;
                 nextHex = hexPeriod;

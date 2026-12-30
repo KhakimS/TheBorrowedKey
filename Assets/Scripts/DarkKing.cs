@@ -42,7 +42,9 @@ namespace BorrowedKey
         public Vector2 LockedAim => aim;
         Vector2 LaunchPoint => room.AimPoint(Feet, scale * .36f);
         public float BridgeCentre { get; private set; }
-        bool combo, nextSpecial, firstWarning, chargedHit;
+        bool combo, nextSpecial, firstWarning;
+        // Heroes already hit by the current charge (co-op has two).
+        readonly HashSet<PlayerHero> charged = new HashSet<PlayerHero>();
         Vector2 Feet => body.position;
         Vector2 Crown => Feet + Vector2.up * (scale * 1.12f);
 
@@ -144,7 +146,7 @@ namespace BorrowedKey
             Warn(Move.Bridge, bridgeWarning, direction);
             float max = room.halfSize.x - stripWidth - gap / 2;
             BridgeCentre = firstWarning ? room.Origin.x :
-                Mathf.Clamp(Mathf.Lerp(BridgeCentre, game.Hero.Feet.x, .62f), room.Origin.x - max, room.Origin.x + max);
+                Mathf.Clamp(Mathf.Lerp(BridgeCentre, game.Target(Feet).Feet.x, .62f), room.Origin.x - max, room.Origin.x + max);
             for (int side = -1; side <= 1; side += 2)
             {
                 var centre = new Vector2(StripCentre(side), room.Origin.y);
@@ -180,16 +182,19 @@ namespace BorrowedKey
             {
                 case Move.Reverse:
                 case Move.Sweep:
-                    Vector2 delta = game.Hero.Feet - Feet;
-                    if (delta.sqrMagnitude > .0001f && delta.magnitude <= sweepReach && Vector2.Dot(delta, aim) >= .5f * delta.magnitude &&
-                        room.LineOpen(Feet, game.Hero.Feet)) game.Hero.Take(sweepDamage);
+                    foreach (var hero in game.Heroes)
+                    {
+                        Vector2 delta = hero.Feet - Feet;
+                        if (delta.sqrMagnitude > .0001f && delta.magnitude <= sweepReach && Vector2.Dot(delta, aim) >= .5f * delta.magnitude &&
+                            room.LineOpen(Feet, hero.Feet)) hero.Take(sweepDamage);
+                    }
                     VisualPulse.Show(room.transform, Feet + aim, "slash", Amber, Vector2.one * sweepReach * 1.5f,
                         .24f, 280, false, 3, Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg - 90);
                     game.Sound("slash");
                     Rest(recovery);
                     break;
                 case Move.Lane:
-                    chargedHit = false;
+                    charged.Clear();
                     view.Play("run", Vector2.Distance(Feet, end) / chargeSpeed);
                     BeginMove(Move.Charge, 0);
                     game.Sound("slash");
@@ -198,7 +203,7 @@ namespace BorrowedKey
                     for (int side = -1; side <= 1; side += 2)
                     {
                         float x = StripCentre(side);
-                        if (Mathf.Abs(game.Hero.Feet.x - x) <= stripWidth / 2) game.Hero.Take(fireDamage);
+                        foreach (var hero in game.Heroes) if (Mathf.Abs(hero.Feet.x - x) <= stripWidth / 2) hero.Take(fireDamage);
                         for (int i = -3; i <= 3; i++)
                             VisualPulse.Show(room.transform, new Vector2(x, room.Origin.y + i * .87f), "flame",
                                 Violet, new Vector2(stripWidth, 1.46f), .42f, 258, false, 5);
@@ -220,13 +225,16 @@ namespace BorrowedKey
             Vector2 next = Vector2.MoveTowards(from, end, chargeSpeed * dt);
             Vector2 step = next - from;
             // Sweep this frame's segment so a dropped frame cannot tunnel through the hero.
-            Vector2 p = game.Hero.Feet - from;
-            float along = Vector2.Dot(p, aim);
-            if (!chargedHit && along >= -.05f && along <= step.magnitude + .05f &&
-                Mathf.Abs(Vector2.Dot(p, Vector2.Perpendicular(aim))) <= .55f)
+            foreach (var hero in game.Heroes)
             {
-                chargedHit = true;
-                game.Hero.Take(chargeDamage);
+                Vector2 p = hero.Feet - from;
+                float along = Vector2.Dot(p, aim);
+                if (!charged.Contains(hero) && along >= -.05f && along <= step.magnitude + .05f &&
+                    Mathf.Abs(Vector2.Dot(p, Vector2.Perpendicular(aim))) <= .55f)
+                {
+                    charged.Add(hero);
+                    hero.Take(chargeDamage);
+                }
             }
             body.position = next;
             if ((end - next).sqrMagnitude > .0001f) return;
@@ -258,7 +266,7 @@ namespace BorrowedKey
                     {
                         combo = nextSpecial;
                         if (combo) Lane(toHero);
-                        else Fan(game.Hero.Centre - LaunchPoint);
+                        else Fan(game.Target(Feet).Centre - LaunchPoint);
                     }
                     else if (Phase == 2 && nextSpecial) Bridge(toHero);
                     else BeginMove(Move.Approach, Phase == 2 ? 1.35f : .65f);
