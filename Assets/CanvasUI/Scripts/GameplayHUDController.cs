@@ -203,7 +203,7 @@ namespace BorrowedKey
                 return;
 
             roomProgressText.text = game.Room.InCastle ? $"Castle {game.Room.castleStage}/3  ·  {game.Room.roomName}" :
-                game.Room.Peaceful ? game.Room.roomName :
+                game.Room.Peaceful || game.InTraining ? game.Room.roomName :
                 $"{game.Room.DungeonStage}/{game.DungeonStages}  -  {game.Room.roomName}";
             mainQuestText.text = game.chapter.MainQuest;
             objectiveText.text = game.Objective;

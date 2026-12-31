@@ -151,6 +151,7 @@ namespace BorrowedKey
                 {
                     case GameState.Title: break;
                     case GameState.ChooseClass: break;
+                    case GameState.Guide: Guide(); break;
                     case GameState.Waking: Shade(game.WakeAlpha);break;
                     case GameState.Dialogue:break;
                     case GameState.Inventory: if(game.Coop)CoopScreen(false);else Bag();break;
@@ -627,6 +628,36 @@ namespace BorrowedKey
                 ? "[" + k.MoveName + "] choose, switch Buy or Sell   [" + HeroKeys.Name(k.interact) + "] confirm"
                 : "[" + k.MoveName + "] choose   [" + HeroKeys.Name(k.interact) + "] use";
             FitText(R(x + 16, 326, 288, 20), help, 1.1f, Cream, Center, true);
+        }
+
+        // ---------- After class select: offer the training yard (every mode), can be switched off ----------
+        void Guide()
+        {
+            Shade(.9f);
+            bool coop = game.GuideCoop;
+            var data = game.classes[(int)game.GuideRole];
+            var box = R(130, 70, 380, 220);
+            ui.Box(box, data.role == HeroClass.Mage && !coop ? "panel_stone" : "panel_wood");
+            Ribbon(R(190, 52, 260, 38), "Training yard", 1.8f);
+            string who = coop ? "Two players" : "The " + data.role;
+            string text = coop
+                ? "Before the escape, try it out together in a safe yard: move, attack the dummies, use your skills, drink a potion and help your partner back up."
+                : "Before the escape, try it out in a safe yard: move, attack the dummies, use your skills and drink a potion.";
+            Text(R(box.x + 20, box.y + 40, box.width - 40, 18), who, 1.35f, Gold, Center, false, true);
+            Text(R(box.x + 24, box.y + 62, box.width - 48, 70), text, 1.15f, Cream, Center, true, true);
+            Text(R(box.x + 24, box.y + 128, box.width - 48, 18), "Takes about a minute. You can leave by the north door at any time.", 1.0f, Ash, Center, false, true);
+
+            if (Button(R(box.x + 24, box.y + 154, 160, 28), "Training  [T]", true, null, 1.3f)) game.StartTraining();
+            if (Button(R(box.xMax - 184, box.y + 154, 160, 28), "Skip  [Enter]", true, null, 1.3f)) game.StartFromGuide();
+
+            if (Button(R(box.x + 24, box.yMax - 30, 110, 22), "Back  [Esc]", true, null, 1.05f)) game.To(GameState.ChooseClass);
+            bool ask = game.ShowGuide;
+            if (Button(R(box.xMax - 174, box.yMax - 30, 150, 22), "Ask every run", true, ask ? "toggle_on" : "toggle_off", 1.0f))
+            {
+                game.ShowGuide = !ask;
+                game.Sound("select", .4f);
+            }
+
         }
     }
 }
