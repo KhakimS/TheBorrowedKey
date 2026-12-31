@@ -56,6 +56,19 @@ namespace BorrowedKey
         [Header("Local co-op (keyboard only)")]
         public HeroKeys player1Keys = HeroKeys.Player1();
         public HeroKeys player2Keys = HeroKeys.Player2();
+        // Unity keeps the keys an open scene first saw, so changed defaults in HeroKeys would never arrive.
+        // Raise this number whenever the defaults change: every copy of the scene then takes the new keys once.
+        // (Keys someone changed in the Inspector after that are kept.)
+        const int DefaultKeysVersion = 3;
+        [SerializeField, HideInInspector] int keysVersion;
+        void UpgradeKeys()
+        {
+            if (keysVersion >= DefaultKeysVersion) return;
+            player1Keys = HeroKeys.Player1();
+            player2Keys = HeroKeys.Player2();
+            keysVersion = DefaultKeysVersion;
+        }
+        void OnValidate() => UpgradeKeys();
         [Tooltip("Seconds a standing hero must stay next to a downed partner to help them up.")]
         public float reviveSeconds = 2f;
         public WorldInteract Nearest { get; private set; }
@@ -160,6 +173,7 @@ namespace BorrowedKey
 
         void Awake()
         {
+            UpgradeKeys();
             Time.timeScale=1;Application.targetFrameRate=60;
             StartAudio();
             Physics2D.IgnoreLayerCollision(9,10,true);
@@ -466,7 +480,7 @@ namespace BorrowedKey
                 else if (helped) Notify("Helping " + downed.Label + " up...");
             }
         }
-        WorldInteract NearestTo(PlayerHero hero)
+        public WorldInteract NearestTo(PlayerHero hero)
         {
             if (!hero || hero.Down) return null;
             WorldInteract found = null; float best = 1.38f;
@@ -538,8 +552,8 @@ namespace BorrowedKey
             // Co-op: either player can use what stands next to them with their own key.
             var second=NearestTo(Partner);
             Nearest=first?first:second;NearestBy=first?Hero:Partner;
-            if(first && Input.GetKeyDown(Hero.Keys.interact)){Nearest=first;NearestBy=Hero;speaker=Hero;first.Use();}
-            else if(second && Input.GetKeyDown(Partner.Keys.interact)){Nearest=second;NearestBy=Partner;speaker=Partner;second.Use();}
+            if(first && Hero.Keys.InteractPressed){Nearest=first;NearestBy=Hero;speaker=Hero;first.Use();}
+            else if(second && Partner.Keys.InteractPressed){Nearest=second;NearestBy=Partner;speaker=Partner;second.Use();}
         }
     }
 }

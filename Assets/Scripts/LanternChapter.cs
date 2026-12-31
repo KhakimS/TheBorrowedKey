@@ -58,7 +58,24 @@ namespace BorrowedKey
         {
             if (game.Room == forest) Follow();
         }
+public Vector2 LimitCoopMovement(PlayerHero hero, Vector2 velocity)
+{
+    if (!game.Coop || game.Room != forest)
+        return velocity;
 
+    var other = hero == game.Hero ? game.Partner : game.Hero;
+    float maxDistance = Mathf.Max(0.5f,
+        game.View.orthographicSize * game.View.aspect * 2f - 3f);
+
+    float dx = hero.Feet.x - other.Feet.x;
+    float remaining = Mathf.Max(0f, maxDistance - Mathf.Abs(dx));
+    float maxSpeed = remaining / (2f * Time.fixedDeltaTime);
+
+    if (dx * velocity.x > 0f)
+        velocity.x = Mathf.Clamp(velocity.x, -maxSpeed, maxSpeed);
+
+    return velocity;
+}
         public void Follow()
         {
             var centre = forest.Origin;

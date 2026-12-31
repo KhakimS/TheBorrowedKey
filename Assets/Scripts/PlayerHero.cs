@@ -11,7 +11,20 @@ namespace BorrowedKey
         public KeyCode attack = KeyCode.Z;
         public KeyCode skill1 = KeyCode.Q, skill2 = KeyCode.E, skill3 = KeyCode.R;
         public KeyCode interact = KeyCode.F;
+        [Tooltip("Optional second key for attack (None = not used). Laptops often have no Right Ctrl.")]
+        public KeyCode attackAlt = KeyCode.None;
+        [Tooltip("Optional second key for interact (None = not used), e.g. the numpad Enter.")]
+        public KeyCode interactAlt = KeyCode.None;
         public KeyCode healPotion = KeyCode.Alpha1, manaPotion = KeyCode.Alpha2;
+
+        public bool AttackHeld => Input.GetKey(attack) || attackAlt != KeyCode.None && Input.GetKey(attackAlt);
+        public bool InteractPressed => Input.GetKeyDown(interact) || interactAlt != KeyCode.None && Input.GetKeyDown(interactAlt);
+        // What the hotbar and hints show, e.g. "/" or "Enter".
+        public string AttackName => Name(attack);
+        public string InteractName => Name(interact);
+        // Keys in brackets, so "." or "/" are never mistaken for separators.
+        public string Hint => "[" + MoveName + "] move   [" + Name(attack) + "] attack   ["
+            + Name(skill1) + " " + Name(skill2) + " " + Name(skill3) + "] skills   [" + Name(interact) + "] use";
 
         public Vector2 Move() => new Vector2(
             (Input.GetKey(right) ? 1 : 0) - (Input.GetKey(left) ? 1 : 0),
@@ -28,6 +41,9 @@ namespace BorrowedKey
                 case KeyCode.RightControl: return "RCtrl";
                 case KeyCode.LeftShift: return "LShift";
                 case KeyCode.RightShift: return "RShift";
+                case KeyCode.LeftAlt: return "LAlt";
+                case KeyCode.RightAlt: return "RAlt";
+                case KeyCode.KeypadEnter: return "NumEnter";
                 case KeyCode.Return: return "Enter";
                 case KeyCode.Period: return ".";
                 case KeyCode.Comma: return ",";
@@ -49,9 +65,11 @@ namespace BorrowedKey
         {
             label = "Player 2",
             up = KeyCode.UpArrow, down = KeyCode.DownArrow, left = KeyCode.LeftArrow, right = KeyCode.RightArrow,
-            attack = KeyCode.RightControl,
-            skill1 = KeyCode.Period, skill2 = KeyCode.Slash, skill3 = KeyCode.RightShift,
-            interact = KeyCode.Return,
+            // Only keys every keyboard has next to the arrows (many laptops have no Right Ctrl or Right Alt).
+            // Attack is not on Shift: tapping Shift 5 times opens the Windows Sticky Keys popup.
+            attack = KeyCode.Slash, attackAlt = KeyCode.RightControl,
+            skill1 = KeyCode.Comma, skill2 = KeyCode.Period, skill3 = KeyCode.RightShift,
+            interact = KeyCode.Return, interactAlt = KeyCode.KeypadEnter,
             healPotion = KeyCode.Semicolon, manaPotion = KeyCode.Quote
         };
     }
@@ -130,7 +148,7 @@ namespace BorrowedKey
             if(Input.GetKeyDown(Keys.healPotion))Drink(false);
             if(Input.GetKeyDown(Keys.manaPotion))Drink(true);
             if(game.Room.Peaceful) return;
-            if(Input.GetKey(Keys.attack))AttackBasic(aim);
+            if(Keys.AttackHeld)AttackBasic(aim);
             if(Input.GetKeyDown(Keys.skill1))Ability(0,aim);
             if(Input.GetKeyDown(Keys.skill2))Ability(1,aim);
             if(Input.GetKeyDown(Keys.skill3))Ability(2,aim);
@@ -171,7 +189,8 @@ namespace BorrowedKey
                         enemy.Take(Attack + 13);
                 return;
             }
-            body.velocity=move*Stats.speed*(block>0?.72f:1);
+            Vector2 velocity = move * Stats.speed * (block > 0 ? .72f : 1);
+body.velocity = game.chapter.LimitCoopMovement(this, velocity);
         }
         void Swing(Vector2 dir,float reach,int damage)
         {
