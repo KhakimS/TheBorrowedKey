@@ -205,7 +205,8 @@ body.velocity = game.chapter.LimitCoopMovement(this, velocity);
         }
         public bool AttackBasic(Vector2 dir)
         {
-            if(!game || game.State!=GameState.Exploring || game.InputLocked || basic>0 || dash>0 || !game.GateOpen || game.Room.Peaceful)return false;
+            if(!game || game.State!=GameState.Exploring || game.InputLocked || basic>0 || dash>0 || !game.CanFight || game.Room.Peaceful)return false;
+            AttacksMade++;
             basic=IsMage?.34f:.35f;view.Look(dir);view.Play("attack",.29f);
             if(IsMage)game.Shoot(Centre,dir,ShotKind.Bolt,Attack);
             else Swing(dir,1.5f,Attack);
@@ -213,7 +214,7 @@ body.velocity = game.chapter.LimitCoopMovement(this, velocity);
         }
         public bool Ability(int slot,Vector2 aim)
         {
-            if(slot<0 || slot>2 || game.State!=GameState.Exploring || game.InputLocked || ReadyIn[slot]>0 || !game.GateOpen || game.Room.Peaceful)return false;
+            if(slot<0 || slot>2 || game.State!=GameState.Exploring || game.InputLocked || ReadyIn[slot]>0 || !game.CanFight || game.Room.Peaceful)return false;
             if(Mana<Stats.costs[slot]){game.Notify("You need more mana.");return false;}
             Mana-=Stats.costs[slot]; ReadyIn[slot]=Stats.cooldowns[slot]; aim=aim.sqrMagnitude>.001f?aim.normalized:Facing; view.Look(aim);
             if(IsMage){
@@ -239,8 +240,14 @@ body.velocity = game.chapter.LimitCoopMovement(this, velocity);
             int absorbed=Mathf.Min(hit,barrier);barrier-=absorbed;hit-=absorbed;
             immune=.34f;if(hit==0){game.Sound("guard",.6f);return;}
             Health=Mathf.Max(0,Health-hit);view.Hurt();game.Sound("hit",.75f);
-            if(Health==0){Down=true;move=Vector2.zero;body.velocity=Vector2.zero;view.Play("death",1);game.HeroDown(this);}
+            if(Health==0)GoDown();
         }
+        void GoDown(){Down=true;move=Vector2.zero;body.velocity=Vector2.zero;view.Play("death",1);game.HeroDown(this);}
+
+        // Training yard helpers
+        public int AttacksMade { get; private set; }
+        public void Wound(float share) { if (!Down) Health = Mathf.Clamp(Mathf.RoundToInt(Stats.health * share), 1, Stats.health); }
+        public void KnockDown() { if (Down) return; Health = 0; GoDown(); }
         public bool Drink(bool mana)
         {
             string id=mana?"blue":"red";

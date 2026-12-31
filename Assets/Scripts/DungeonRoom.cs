@@ -13,7 +13,8 @@ namespace BorrowedKey
         [Tooltip("Prison cell: find the key, then unlock the cell gate.")] CellGate,
         [Tooltip("Shop: door opens after talking to the Merchant. No fighting.")] Merchant,
         [Tooltip("Final room: beat the boss, claim the coffer, escape.")] Boss,
-        Forest, Tavern, Entrance, Bones, Throne
+        Forest, Tavern, Entrance, Bones, Throne,
+        [Tooltip("Training yard before the run: door always open, enemies are harmless dummies.")] Training
     }
 
     // Speaker names select portraits. The Mage can have an alternate line.

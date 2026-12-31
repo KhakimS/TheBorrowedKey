@@ -71,6 +71,7 @@ namespace BorrowedKey
                 case UseKind.Key: return "Take the brass key";
                 case UseKind.CellGate: return game.HasKey?"Unlock the cell":"Check the cell lock";
                 case UseKind.Forward:
+                    if (game.InTraining) return "Leave training and start the escape";
                     if (game.CanAdvance && game.Room.InCastle) return game.Room.objectiveDone;
                     return game.CanAdvance?"Enter the next room":"Check the locked door";
                 case UseKind.Return: return game.Room.Alive>0 ? "Check the locked stairs" :
@@ -100,9 +101,11 @@ namespace BorrowedKey
                     if (cell && visual) cell.Unlock(visual);
                     break;
                 case UseKind.Forward:
+                    if(game.InTraining){game.EndTraining();return;}
                     if(!game.CanAdvance){game.Notify(game.Room.lockedMessage);return;}
                     game.EnterRoom(game.Room.index+1,true); break;
                 case UseKind.Return:
+                    if(game.InTraining){game.Notify("The way into the dungeon is the north door.");return;}
                     if(game.Room.Alive>0){game.Notify("Locked! Defeat every enemy first.");return;}
                     game.EnterRoom(game.Room.index-1,false); break;
                 case UseKind.Merchant: game.OpenMerchant(); break;

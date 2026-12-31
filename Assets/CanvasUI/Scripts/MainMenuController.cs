@@ -48,18 +48,18 @@ namespace BorrowedKey
 
         public void ChooseKnight()
         {
-            game.StartRun(HeroClass.Knight);
+            game.PickClass(HeroClass.Knight);
         }
 
         public void ChooseMage()
         {
-            game.StartRun(HeroClass.Mage);
+            game.PickClass(HeroClass.Mage);
         }
 
         // Local co-op: Player 1 Knight (WASD), Player 2 Mage (arrow keys). Hook a button's On Click to this.
         public void ChooseCoop()
         {
-            game.StartCoop();
+            game.PickClass(HeroClass.Knight, true);
         }
 
         private void UpdateCharacterSelectionUI()

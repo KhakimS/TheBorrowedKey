@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace BorrowedKey
 {
-    public enum GameState { Title, ChooseClass, Waking, Exploring, Dialogue, Inventory, Shop, Paused, Defeated, Transition = 10, ConfirmDeparture }
+    public enum GameState { Title, ChooseClass, Waking, Exploring, Dialogue, Inventory, Shop, Paused, Defeated, Transition = 10, ConfirmDeparture, Guide }
 
     [DefaultExecutionOrder(-50)]
     public sealed class DungeonGame : MonoBehaviour
@@ -69,6 +69,13 @@ namespace BorrowedKey
             keysVersion = DefaultKeysVersion;
         }
         void OnValidate() => UpgradeKeys();
+        [Header("Training yard (optional, before the run)")]
+        [Tooltip("Room with the TrainingYard script. Not in the Rooms list, so it never counts as a dungeon room.")]
+        public DungeonRoom trainingRoom;
+        public TrainingYard Training => trainingRoom ? trainingRoom.GetComponent<TrainingYard>() : null;
+        public bool InTraining => Room && trainingRoom && Room == trainingRoom;
+        // Attacks and skills are off until the cell gate is open, except in the training yard.
+        public bool CanFight => GateOpen || InTraining;
         [Tooltip("Seconds a standing hero must stay next to a downed partner to help them up.")]
         public float reviveSeconds = 2f;
         public WorldInteract Nearest { get; private set; }
@@ -95,6 +102,7 @@ namespace BorrowedKey
                 switch (Room.doorRule)
                 {
                     case DoorRule.CellGate: return GateOpen;
+                    case DoorRule.Training: return true;
                     case DoorRule.Merchant: return MetMerchant;
                     case DoorRule.Boss: return BossDead && VaultClaimed;
                     case DoorRule.Forest: return chapter.MetKenny;
@@ -185,6 +193,7 @@ namespace BorrowedKey
                 room.DungeonStage = DungeonStages;
                 room.gameObject.SetActive(false);
             }
+            if (trainingRoom) trainingRoom.gameObject.SetActive(false);
             To(GameState.Title);
             if (pendingRetry.HasValue)
             {
@@ -265,10 +274,48 @@ namespace BorrowedKey
         }
         public void Choose(){Sound("select");To(GameState.ChooseClass);}
         public void StartRun(HeroClass role) => BeginRun(role, null);
+
+        // After class select: offer the training yard (solo Knight, solo Mage or co-op).
+        // Players can switch the question off on that screen; the choice is remembered on this computer.
+        public HeroClass GuideRole { get; private set; }
+        public bool GuideCoop { get; private set; }
+        // Own key: the earlier "How to play" screen used BorrowedKey.ShowGuide, and an "off" there must not hide training.
+        const string GuidePref = "BorrowedKey.AskTraining";
+        public bool ShowGuide
+        {
+            get => PlayerPrefs.GetInt(GuidePref, 1) == 1;
+            set { PlayerPrefs.SetInt(GuidePref, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+        // Menu buttons and the 1 / 2 / 3 keys come here; StartRun / StartCoop still start straight away (playtest).
+        public void PickClass(HeroClass role, bool coop = false)
+        {
+            if (!trainingRoom) Debug.LogWarning("Training Room is not set on DungeonGame, so the training yard is skipped.", this);
+            if (!ShowGuide || !trainingRoom) { BeginRun(role, null, coop); return; }
+            GuideRole = role; GuideCoop = coop;
+            Sound("select");
+            To(GameState.Guide);
+        }
+        public void StartFromGuide()
+        {
+            if (State == GameState.Guide) BeginRun(GuideRole, null, GuideCoop);
+        }
+        public void StartTraining()
+        {
+            if (State == GameState.Guide) BeginRun(GuideRole, null, GuideCoop, true);
+        }
+        // Leaving the yard: fresh heroes (training potions, damage and cooldowns don't carry over), then the real start.
+        public void EndTraining()
+        {
+            if (!InTraining) return;
+            var role = Hero.Stats.role; bool coop = Coop;
+            foreach (var h in Heroes.ToList()) { h.gameObject.SetActive(false); Destroy(h.gameObject); }
+            Hero = null; Partner = null; speaker = null;
+            BeginRun(role, null, coop);
+        }
         // Local co-op: Player 1 is the Knight, Player 2 the Mage, both on one keyboard.
         public void StartCoop() => BeginRun(HeroClass.Knight, null, true);
 
-        void BeginRun(HeroClass role, TavernCheckpoint checkpoint, bool coop = false)
+        void BeginRun(HeroClass role, TavernCheckpoint checkpoint, bool coop = false, bool training = false)
         {
             if(Hero)return;
             Hero=Instantiate(heroPrefabs[(int)role]);Hero.StartHero(this,classes[(int)role]);
@@ -283,6 +330,12 @@ namespace BorrowedKey
             }
             // Heroes walk through each other so they never block a doorway.
             Physics2D.IgnoreLayerCollision(Hero.gameObject.layer, Hero.gameObject.layer, coop);
+            if (training && trainingRoom)
+            {
+                Arrive(trainingRoom, true, 0);
+                if (Training) Training.Begin(this);
+                return;
+            }
             if (checkpoint != null)
             {
                 checkpoint.Restore(this);
@@ -295,6 +348,10 @@ namespace BorrowedKey
         public void EnterRoom(int index,bool fromSouth)
         {
             if(index<0 || index>=rooms.Length || !Hero)return;
+            Arrive(rooms[index], fromSouth, index);
+        }
+        void Arrive(DungeonRoom target, bool fromSouth, int index)
+        {
             DialogueFrame = Time.frameCount;
             if(Room){
                 // Save after shopping and talking, before any castle loot or damage.
@@ -303,7 +360,7 @@ namespace BorrowedKey
                 Room.gameObject.SetActive(false);
             }
             ClearNotice();
-            Room = rooms[index];
+            Room = target;
             PlayMusic(Room.InCastle ? castleMusic : Room.InDungeon ? dungeonMusic : lanternMusic);
             bool wasVisited = Room.Visited;
             Room.Enter(this);
@@ -444,6 +501,7 @@ namespace BorrowedKey
         {
             get{
                 if(!Room)return "";
+                if (InTraining) return Training ? Training.Objective : Room.objective;
                 if (Room == chapter.forest) return chapter.MetKenny ? Room.objectiveDone : Room.objective;
                 if (Room == chapter.tavern) return chapter.Ready ? Room.objectiveDone : chapter.Progress;
                 if (Room.InCastle) return castle.Step(Room);
@@ -534,10 +592,18 @@ namespace BorrowedKey
                 return;
             }
             if(State==GameState.Title){if(confirm)Choose();return;}
+            if(State==GameState.Guide){
+                // Short delay so the key that picked the class does not also skip the guide.
+                bool ready=Time.unscaledTime-stateSince>.2f;
+                if(ready && Input.GetKeyDown(KeyCode.T))StartTraining();
+                else if(ready && (confirm||Input.GetKeyDown(KeyCode.Space)))StartFromGuide();
+                else if(Input.GetKeyDown(KeyCode.Escape))To(GameState.ChooseClass);
+                return;
+            }
             if(State==GameState.ChooseClass){
-                if(Input.GetKeyDown(KeyCode.Alpha1))StartRun(HeroClass.Knight);
-                else if(Input.GetKeyDown(KeyCode.Alpha2))StartRun(HeroClass.Mage);
-                else if(Input.GetKeyDown(KeyCode.Alpha3))StartCoop();
+                if(Input.GetKeyDown(KeyCode.Alpha1))PickClass(HeroClass.Knight);
+                else if(Input.GetKeyDown(KeyCode.Alpha2))PickClass(HeroClass.Mage);
+                else if(Input.GetKeyDown(KeyCode.Alpha3))PickClass(HeroClass.Knight, true);
                 else if(Input.GetKeyDown(KeyCode.Escape))To(GameState.Title);
                 return;
             }

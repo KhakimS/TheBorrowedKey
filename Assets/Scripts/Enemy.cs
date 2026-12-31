@@ -27,10 +27,14 @@ namespace BorrowedKey
         float attack,windup,slow,bossMove,ritual,summon,patrol; int side,counter;
         Vector2 home, intent, lockedAim;
         bool alert,dying;
+        // Training yard: stands still, never attacks, and gets back up instead of dying.
+        public bool Dummy { get; private set; }
+        public int DummyHits { get; private set; }
         public void StartEnemy(DungeonGame owner,DungeonRoom stage,EnemyKind kind)
         {
             game=owner;room=stage;Kind=kind;home=transform.position;side=home.x<room.Origin.x?-1:1;
             body=GetComponent<Rigidbody2D>();view=GetComponent<ActorView>();
+            Dummy = stage.doorRule == DoorRule.Training;
             if (kind == EnemyKind.DarkKing)
             {
                 King = GetComponent<DarkKing>();
@@ -66,6 +70,7 @@ namespace BorrowedKey
         void Update()
         {
             if(!game || !game.Hero || dying || game.State!=GameState.Exploring || game.InputLocked)return;
+            if(Dummy){intent=Vector2.zero;return;}
             float dt=Time.deltaTime;attack-=dt;slow-=dt;patrol+=dt;intent=Vector2.zero;
             // In co-op this is the closest hero still standing; in single player it is always the hero.
             var hero=game.Target(transform.position);
@@ -148,6 +153,15 @@ namespace BorrowedKey
         public void Take(int damage)
         {
             if(dying || (King && King.Protected))return;
+            if (Dummy)
+            {
+                DummyHits++;
+                Health = Mathf.Max(0, Health - damage);
+                view.Hurt();
+                VisualPulse.Show(room.transform,Centre,"impact",Color.white,new Vector2(.55f,.55f),.19f,275,false,5);
+                if (Health == 0) { Health = MaxHealth; VisualPulse.Show(room.transform,Centre,"heal",Color.white,new Vector2(1,1.35f),.42f,265,false,5); }
+                return;
+            }
             alert = true;
             Health = King ? King.ApplyDamage(Health, damage) : Mathf.Max(0,Health-damage);
             view.Hurt();
