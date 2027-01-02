@@ -637,7 +637,7 @@ namespace BorrowedKey
             bool coop = game.GuideCoop;
             var data = game.classes[(int)game.GuideRole];
             var box = R(130, 70, 380, 220);
-            ui.Box(box, data.role == HeroClass.Mage && !coop ? "panel_stone" : "panel_wood");
+            ui.Box(box, "panel_stone");
             Ribbon(R(190, 52, 260, 38), "Training yard", 1.8f);
             string who = coop ? "Two players" : "The " + data.role;
             string text = coop
@@ -645,7 +645,8 @@ namespace BorrowedKey
                 : "Before the escape, try it out in a safe yard: move, attack the dummies, use your skills and drink a potion.";
             Text(R(box.x + 20, box.y + 40, box.width - 40, 18), who, 1.35f, Gold, Center, false, true);
             Text(R(box.x + 24, box.y + 62, box.width - 48, 70), text, 1.15f, Cream, Center, true, true);
-            Text(R(box.x + 24, box.y + 128, box.width - 48, 18), "Takes about a minute. You can leave by the north door at any time.", 1.0f, Ash, Center, false, true);
+            Text(R(box.x + 24, box.y + 128, box.width - 48, 18), "Takes about a minute. You can leave by the north door at any time.", 1.0f, Cream, Center, false, true);
+
 
             if (Button(R(box.x + 24, box.y + 154, 160, 28), "Training  [T]", true, null, 1.3f)) game.StartTraining();
             if (Button(R(box.xMax - 184, box.y + 154, 160, 28), "Skip  [Enter]", true, null, 1.3f)) game.StartFromGuide();
